@@ -26,9 +26,10 @@ const VisualVaultStage = lazy(() => import("./VisualVaultStage"));
 const LogicCoreStage = lazy(() => import("./LogicCoreStage"));
 const InventionGalleryStage = lazy(() => import("./InventionGalleryStage"));
 const TurboHighwayMiniGame = lazy(() => import("./TurboHighwayMiniGame"));
+const RobotiBoardGame = lazy(() => import("./RobotiBoardGame"));
 
 const EMPTY_PROGRESS: GameProgress = { bestShards: 0, completed: false };
-type Screen = "intro" | "portals" | "garage" | "studio" | "birthday" | "visual-vault" | "logic-core" | "gallery" | "highway-game" | AdventureScreen;
+type Screen = "intro" | "portals" | "garage" | "studio" | "birthday" | "visual-vault" | "logic-core" | "gallery" | "highway-game" | "roboti-game" | AdventureScreen;
 type LockableScreenOrientation = ScreenOrientation & { lock?: (orientation: "portrait") => Promise<void> };
 
 function GameApp() {
@@ -157,7 +158,8 @@ function GameApp() {
       screen === "visual-vault" ||
       screen === "logic-core" ||
       screen === "gallery" ||
-      screen === "highway-game"
+      screen === "highway-game" ||
+      screen === "roboti-game"
     ) return;
     let active = true;
     const next: AdventureCheckpoint = {
@@ -348,7 +350,7 @@ function GameApp() {
   };
 
   const enterPortal = (index: PortalIndex, choice: number) => {
-    if (![0, 1, 2, 3].includes(index) || ![0, 1].includes(choice)) return;
+    if (![0, 1, 2, 3, 4].includes(index) || ![0, 1].includes(choice)) return;
     setCheckpoint(null);
     setCheckpointError(false);
     void clearCheckpoint().catch(() => setCheckpointError(true));
@@ -378,7 +380,9 @@ function GameApp() {
           ? "wind-game"
           : index === 2
             ? "bridge-game"
-            : "highway-game",
+            : index === 3
+              ? "highway-game"
+              : "roboti-game",
     );
   };
 
@@ -391,7 +395,7 @@ function GameApp() {
     const button = target.closest("button");
     if (button && !button.disabled && !button.hasAttribute("data-sound-toggle")) sound.play("tap");
   }}>
-    {!["intro", "portals", "garage", "studio", "birthday", "visual-vault", "logic-core", "gallery", "highway-game"].includes(screen) && <header className="topbar">
+    {!["intro", "portals", "garage", "studio", "birthday", "visual-vault", "logic-core", "gallery", "highway-game", "roboti-game"].includes(screen) && <header className="topbar">
       <div><span className="eyebrow">A BIRTHDAY QUEST</span><h1>ADHAM <b>LAB 11</b></h1></div>
       <div className="header-actions">
         <button className="fullscreen-toggle" onClick={() => setScreen("intro")} aria-label="العودة للقائمة الرئيسية">⌂ القائمة</button>
@@ -402,7 +406,7 @@ function GameApp() {
       </div>
       {screen === "playing" && <div className="score"><span>ENERGY SHARDS</span><strong>{shards.toString().padStart(2, "0")} <i>◆</i></strong></div>}
     </header>}
-    {screen !== "intro" && screen !== "portals" && screen !== "garage" && screen !== "studio" && screen !== "birthday" && screen !== "visual-vault" && screen !== "logic-core" && screen !== "gallery" && screen !== "highway-game" && <ChapterProgress screen={screen} />}
+    {screen !== "intro" && screen !== "portals" && screen !== "garage" && screen !== "studio" && screen !== "birthday" && screen !== "visual-vault" && screen !== "logic-core" && screen !== "gallery" && screen !== "highway-game" && screen !== "roboti-game" && <ChapterProgress screen={screen} />}
     {fullscreenMessage && <p className="fullscreen-message" role="status" dir="rtl">{fullscreenMessage}</p>}
     {screen === "intro" && <MainLabHub
       hasCheckpoint={Boolean(checkpoint)}
@@ -453,7 +457,8 @@ function GameApp() {
     {screen === "playing" && <TouchControls onHold={hold} />}
     {screen === "playing" && <button className="finish-adventure" onClick={finishAdventure}>اذهب إلى رسالة بابا وماما</button>}
     {screen === "highway-game" && <LazyFeature><TurboHighwayMiniGame initialTheme={highwayTheme} onBack={() => setScreen("portals")} /></LazyFeature>}
-    {!["intro", "portals", "garage", "studio", "birthday", "visual-vault", "logic-core", "gallery", "highway-game"].includes(screen) && <footer><span>ENGINEERED WITH LOVE BY DAD. ❤️</span><small>BEST RUN: {progress.bestShards}/10</small></footer>}
+    {screen === "roboti-game" && <LazyFeature><RobotiBoardGame onBack={() => setScreen("portals")} /></LazyFeature>}
+    {!["intro", "portals", "garage", "studio", "birthday", "visual-vault", "logic-core", "gallery", "highway-game", "roboti-game"].includes(screen) && <footer><span>ENGINEERED WITH LOVE BY DAD. ❤️</span><small>BEST RUN: {progress.bestShards}/10</small></footer>}
   </main>;
 }
 

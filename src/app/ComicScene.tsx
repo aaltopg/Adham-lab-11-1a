@@ -3,21 +3,28 @@ import type { PortalIndex } from "./PortalScreen";
 
 export default function ComicScene({ mission, frame, choice }: { mission: PortalIndex; frame: number; choice: number | null }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  const safeMission: PortalIndex = mission === 1 || mission === 2 || mission === 3 ? mission : 0;
+  const safeMission: PortalIndex = mission === 1 || mission === 2 || mission === 3 || mission === 4 ? mission : 0;
   const safeFrame = Number.isInteger(frame) ? Math.max(0, Math.min(4, frame)) : 0;
   const safeChoice = choice === 0 || choice === 1 ? choice : null;
-  const colors = [["#173d50", "#79aa85", "#ffe198"], ["#382049", "#bd6446", "#ffbb66"], ["#262654", "#715299", "#91e8ff"], ["#041d2c", "#0f766e", "#fde047"]][safeMission];
+  const colors = [
+    ["#173d50", "#79aa85", "#ffe198"],
+    ["#382049", "#bd6446", "#ffbb66"],
+    ["#262654", "#715299", "#91e8ff"],
+    ["#041d2c", "#0f766e", "#fde047"],
+    ["#0a2540", "#0284c7", "#7ef9ff"],
+  ][safeMission];
   const close = safeFrame === 1 || safeFrame === 3;
   const hero = close ? { x: 15, y: 12, w: 150, h: 390 }
     : safeFrame === 2 ? { x: 34, y: 28, w: 72, h: 188 }
     : safeFrame === 4 ? { x: 137, y: 32, w: 65, h: 170 } : { x: 106, y: 18, w: 78, h: 204 };
-  const sceneNames = ["وادي الفطر مع أدهم وماريو", "أدهم والنمر الناري", "أدهم والروبوت في ورشة الضوء", "أدهم في سباق الطريق السريع"];
+  const sceneNames = ["وادي الفطر مع أدهم وماريو", "أدهم والنمر الناري", "أدهم والروبوت في ورشة الضوء", "أدهم في سباق الطريق السريع", "أدهم وروبوتي في مغامرة الروبوت المفقود"];
   const frameNames = ["بداية المغامرة", "اكتشاف جديد", "لحظة الاختيار", "نتيجة الاختيار", "الاستعداد للتحدي"];
   const frameDescriptions: Record<PortalIndex, string[]> = {
     0: ["أدهم يستكشف وادي الفطر بين التلال.", "يلتقي أدهم ماريو في الوادي.", "يظهر أمام أدهم طريقان للاختيار.", safeChoice === 0 ? "علامة نجاح تلخص اختيار أدهم." : "نجمة مضيئة تلخص فكرة أدهم.", "بوابة مضيئة تدعو أدهم إلى التحدي."],
     1: ["لهيب دافئ يحيط بأدهم حين يشعر بالغضب.", "تظهر علامات تساعد أدهم على التوقف وأخذ نفس.", "يختار أدهم طريقة لتهدئة نفسه.", "علامة مضيئة تبرز نتيجة اختيار أدهم.", "حلقة مضيئة تستعد لعبور الطائرة."],
     2: ["يرى أدهم روبوتًا صغيرًا قرب جسر ناقص.", "يشير الروبوت إلى الجسر الذي يحتاج إصلاحًا.", "يفكر أدهم والروبوت في طريقة للمساعدة.", "علامة مضيئة تلخص قرار أدهم.", "يستعد أدهم والروبوت لإكمال التحدي."],
     3: ["عربية التيربو الخضراء تنطلق على الطريق السريع.", "الطريق يتوسع من حارتين إلى أربع حارات.", "يختار أدهم بين الطريق السريع والمدينة.", "صناديق التطوير السري والعملات الذهبية تلمع.", "يستعد أدهم للسباق ضد الوقت."],
+    4: ["يكشف أدهم عن روبوتي صديقه الآلي الجديد في المختبر.", "ينطلق روبوتي بسرعة نحو المدينة وتبدأ إشارة التتبع.", "يختار أدهم طريقه للبحث عن روبوتي.", "يعثر أدهم على روبوتي يلعب بالكرة في حديقة المدينة.", "يستعد أدهم لتحدي استعادة روبوتي إلى بوابة المختبر."],
   };
   const titleId = `${id}-title`;
   const descriptionId = `${id}-description`;
@@ -121,6 +128,24 @@ export default function ComicScene({ mission, frame, choice }: { mission: Portal
         >
           <image href="/assets/aistudio/Gallery_1797769373185_05f69d7c.jpg" x="0" y="0" width="736" height="1104" />
         </svg>
+      )}
+      {safeMission === 4 && (
+        <image
+          href={
+            safeFrame === 0
+              ? "/assets/aistudio/Meta_AI_938446604_1736504401148517_8259272878692196472_n_20261220_235035_e8892094.webp"
+              : safeFrame <= 2
+                ? "/assets/aistudio/Meta_AI_936119171_1728014492146938_5740331438714637788_n_20261221_000014_3183f80d.webp"
+                : safeFrame === 3
+                  ? "/assets/aistudio/Meta_AI_932719259_1944755996894741_3952152385229216669_n_20261220_235445_f49e98c9.webp"
+                  : "/assets/aistudio/Meta_AI_932420405_1747761007361086_1840276720985698535_n_20261220_235223_24b62b3d.webp"
+          }
+          x="0"
+          y="0"
+          width="320"
+          height="230"
+          preserveAspectRatio="xMidYMid slice"
+        />
       )}
       <path d="M0 218l320-13v25H0z" fill="#11182c" opacity=".22" />
     </g>

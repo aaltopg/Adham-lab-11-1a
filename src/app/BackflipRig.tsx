@@ -1,186 +1,185 @@
-import type { CSSProperties } from "react";
 import {
-  RIG_ELBOW_X,
-  RIG_ELBOW_Y,
   RIG_HIP_X,
   RIG_HIP_Y,
-  RIG_KNEE_X,
-  RIG_KNEE_Y,
   RIG_NATIVE_HEIGHT,
   RIG_NATIVE_WIDTH,
-  RIG_NECK_X,
-  RIG_NECK_Y,
-  RIG_SHOULDER_X,
-  RIG_SHOULDER_Y,
   type BackflipPose,
 } from "./backflipPhysics";
 
 export type BackflipRigHandle = {
   root: SVGGElement | null;
-  farThigh: SVGGElement | null;
-  farShin: SVGGElement | null;
-  thigh: SVGGElement | null;
-  shin: SVGGElement | null;
-  torso: SVGGElement | null;
-  head: SVGGElement | null;
-  arm: SVGGElement | null;
-  forearm: SVGGElement | null;
+  squash: SVGGElement | null;
+  skew: SVGGElement | null;
+  profileImg: SVGImageElement | null;
+  originImg: SVGImageElement | null;
+  speedGlow: SVGEllipseElement | null;
 };
 
 export function createEmptyRigHandle(): BackflipRigHandle {
   return {
     root: null,
-    farThigh: null,
-    farShin: null,
-    thigh: null,
-    shin: null,
-    torso: null,
-    head: null,
-    arm: null,
-    forearm: null,
+    squash: null,
+    skew: null,
+    profileImg: null,
+    originImg: null,
+    speedGlow: null,
   };
 }
 
-export function applyPoseToRig(handle: BackflipRigHandle, pose: BackflipPose, facingRight: boolean): void {
-  const mx = (x: number) => (facingRight ? RIG_NATIVE_WIDTH - x : x);
-  const hipX = mx(RIG_HIP_X);
-  const kneeX = mx(RIG_KNEE_X);
-  const neckX = mx(RIG_NECK_X);
-  const shoulderX = mx(RIG_SHOULDER_X);
-  const elbowX = mx(RIG_ELBOW_X);
+const FOOT_PIVOT_Y = 856;
+const COM_PIVOT_Y = 486;
 
+function clamp01(v: number): number {
+  return Math.max(0, Math.min(1, v));
+}
+
+function smoothstep(edge0: number, edge1: number, x: number): number {
+  const t = clamp01((x - edge0) / Math.max(0.0001, edge1 - edge0));
+  return t * t * (3 - 2 * t);
+}
+
+function lerpKeyframes(t: number, stops: ReadonlyArray<readonly [number, number]>): number {
+  if (t <= stops[0][0]) return stops[0][1];
+  for (let i = 1; i < stops.length; i += 1) {
+    const [t1, v1] = stops[i];
+    if (t <= t1) {
+      const [t0, v0] = stops[i - 1];
+      const u = (t - t0) / Math.max(0.0001, t1 - t0);
+      const eased = u * u * (3 - 2 * u);
+      return v0 + (v1 - v0) * eased;
+    }
+  }
+  return stops[stops.length - 1][1];
+}
+
+// Smooth whole-body squash/stretch & forward-lean curves synchronized with backflipPhysics.ts timing
+// (0.00-0.21 anticipation crouch -> takeoff; 0.21-0.80 airborne parabolic tuck flip; 0.80-1.00 absorb -> stand).
+const SCALE_X_STOPS: ReadonlyArray<readonly [number, number]> = [
+  [0.00, 1.00],
+  [0.10, 1.13], // Deep loaded crouch
+  [0.17, 1.04],
+  [0.22, 0.88], // Explosive vertical push-off stretch
+  [0.34, 0.94],
+  [0.50, 0.90], // Compact aerodynamic tuck
+  [0.68, 0.94],
+  [0.77, 0.90], // Extending to spot landing
+  [0.82, 1.14], // Impact absorption squash
+  [0.91, 0.97], // Subtle elastic rebound
+  [1.00, 1.00],
+];
+
+const SCALE_Y_STOPS: ReadonlyArray<readonly [number, number]> = [
+  [0.00, 1.00],
+  [0.10, 0.78], // Low anticipation coil (feet pinned on floor!)
+  [0.17, 0.94],
+  [0.22, 1.14], // Explosive launch stretch
+  [0.34, 0.86], // Gathering into tuck
+  [0.50, 0.75], // Tightest ball at apex
+  [0.68, 0.88], // Uncoiling
+  [0.77, 1.10], // Reaching feet straight toward floor
+  [0.82, 0.79], // Deep landing cushion
+  [0.91, 1.03], // Elastic settle
+  [1.00, 1.00],
+];
+
+// Subtle forward/back lean (skewX in deg) when facing left; negated when facing right.
+const SKEW_X_STOPS: ReadonlyArray<readonly [number, number]> = [
+  [0.00, 0],
+  [0.10, 8],   // Forward crouch lean over toes when facing left (pivot at feet!)
+  [0.21, -5],  // Subtle backward arch drive at takeoff
+  [0.36, 0],
+  [0.68, 0],
+  [0.80, 4],   // Slightly forward on touchdown
+  [0.87, 7],   // Natural landing cushion lean
+  [0.94, -2],
+  [1.00, 0],
+];
+
+/**
+ * Applies a physically grounded, seamless whole-body backflip transform directly to the intact
+ * 3D-rendered side-profile image (zero cutout seams, zero flat joint patches, zero duplicate limbs).
+ */
+export function applyPoseToRig(handle: BackflipRigHandle, pose: BackflipPose, facingRight: boolean): void {
+  const t = clamp01(pose.progress);
+  const sideSign = facingRight ? -1 : 1;
+  const pivotX = facingRight ? RIG_NATIVE_WIDTH - RIG_HIP_X : RIG_HIP_X;
+
+  const sx = lerpKeyframes(t, SCALE_X_STOPS);
+  const sy = lerpKeyframes(t, SCALE_Y_STOPS);
+  const skew = lerpKeyframes(t, SKEW_X_STOPS) * sideSign;
+
+  // Keep grounded phases pinned strictly to the floor soles (FOOT_PIVOT_Y = 856),
+  // and blend seamlessly to the Center of Mass (COM_PIVOT_Y = 486) during airborne tuck spin.
+  const airBlend = smoothstep(0.21, 0.30, t) * (1 - smoothstep(0.70, 0.80, t));
+  const localPivotY = FOOT_PIVOT_Y + (COM_PIVOT_Y - FOOT_PIVOT_Y) * airBlend;
+
+  // Translate vertically using exact parabolic height from physics solver (0 when grounded!).
+  const worldLiftY = pose.airborne ? -255 * pose.heightRatio : 0;
+  const driftX = pose.hipX * 0.85;
+
+  // Rotate strictly in side profile around the true Center of Mass.
   handle.root?.setAttribute(
     "transform",
-    `translate(${pose.hipX.toFixed(2)} ${pose.hipY.toFixed(2)}) rotate(${pose.bodyAngleDeg.toFixed(2)} ${hipX} ${RIG_HIP_Y})`,
+    `translate(${driftX.toFixed(2)} ${worldLiftY.toFixed(2)}) rotate(${pose.bodyAngleDeg.toFixed(2)} ${pivotX} ${COM_PIVOT_Y})`,
   );
-  handle.farThigh?.setAttribute(
+
+  // Squash/stretch around the blended foot-to-COM pivot so soles NEVER sink or float on crouch/landing.
+  handle.squash?.setAttribute(
     "transform",
-    `rotate(${(pose.thighDeg * 0.94).toFixed(2)} ${hipX} ${RIG_HIP_Y})`,
+    `translate(${pivotX} ${localPivotY.toFixed(1)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(${-pivotX} ${-localPivotY.toFixed(1)})`,
   );
-  handle.farShin?.setAttribute(
+
+  // Subtle athletic lean anchored at the soles while grounded.
+  handle.skew?.setAttribute(
     "transform",
-    `rotate(${(pose.kneeDeg * 0.95).toFixed(2)} ${kneeX} ${RIG_KNEE_Y})`,
+    `translate(${pivotX} ${FOOT_PIVOT_Y}) skewX(${skew.toFixed(2)}) translate(${-pivotX} ${-FOOT_PIVOT_Y})`,
   );
-  handle.thigh?.setAttribute(
-    "transform",
-    `rotate(${pose.thighDeg.toFixed(2)} ${hipX} ${RIG_HIP_Y})`,
-  );
-  handle.shin?.setAttribute(
-    "transform",
-    `rotate(${pose.kneeDeg.toFixed(2)} ${kneeX} ${RIG_KNEE_Y})`,
-  );
-  handle.torso?.setAttribute(
-    "transform",
-    `rotate(${pose.torsoOffsetDeg.toFixed(2)} ${hipX} ${RIG_HIP_Y})`,
-  );
-  handle.head?.setAttribute(
-    "transform",
-    `rotate(${pose.headDeg.toFixed(2)} ${neckX} ${RIG_NECK_Y})`,
-  );
-  handle.arm?.setAttribute(
-    "transform",
-    `rotate(${pose.armDeg.toFixed(2)} ${shoulderX} ${RIG_SHOULDER_Y})`,
-  );
-  handle.forearm?.setAttribute(
-    "transform",
-    `rotate(${pose.elbowDeg.toFixed(2)} ${elbowX} ${RIG_ELBOW_Y})`,
-  );
+
+  // Smoothly crossfade from the user's starting turntable angle into the pure side profile (0..0.11)
+  // and smoothly back out on recovery (0.89..1.00) so there is zero harsh teleport snap!
+  const turnIn = smoothstep(0.0, 0.11, t);
+  const turnOut = 1 - smoothstep(0.89, 1.0, t);
+  const profileAlpha = Math.min(turnIn, turnOut);
+  const originAlpha = 1 - profileAlpha;
+
+  handle.profileImg?.setAttribute("opacity", profileAlpha.toFixed(3));
+  handle.originImg?.setAttribute("opacity", originAlpha.toFixed(3));
+
+  // Subtle kinetic aura glow behind Adham only while spinning fast at peak height.
+  const glowAlpha = pose.airborne ? Math.sin(pose.heightRatio * Math.PI * 0.5) * 0.34 : 0;
+  handle.speedGlow?.setAttribute("opacity", glowAlpha.toFixed(2));
 }
 
 type Props = {
   idPrefix: string;
   facingRight: boolean;
+  originFrameSrc?: string;
   handle: BackflipRigHandle;
   opacity?: number;
 };
 
 /**
- * Lightweight, glitch-free articulated SVG rig sliced cleanly from Adham's side-profile render
- * (adham_270.png facing left, adham_090.png facing right) in native 640x880 coordinates.
- *
- * Uses tight joint caps matched to jacket/pants tones and a single clean vector far-leg silhouette
- * so limbs bend sharply with zero gaps, torn collar edges, or duplicate shoes.
+ * Seamless intact-render backflip actor for Adham.
+ * Renders the real 3D side-profile artwork directly (adham_270.png left, adham_090.png right)
+ * with smooth turn-in/turn-out crossfade from originFrameSrc, so the character stays crisp and
+ * natural from anticipation crouch through the 360° tuck flip and cushioned landing.
  */
-export default function BackflipRig({ idPrefix, facingRight, handle, opacity = 1 }: Props) {
-  const src = facingRight
+export default function BackflipRig({ idPrefix, facingRight, originFrameSrc, handle, opacity = 1 }: Props) {
+  const profileSrc = facingRight
     ? "/assets/aistudio/turntable/adham_090.png"
     : "/assets/aistudio/turntable/adham_270.png";
-  const mirrorTransform = facingRight ? `translate(${RIG_NATIVE_WIDTH} 0) scale(-1 1)` : undefined;
-  const mx = (x: number) => (facingRight ? RIG_NATIVE_WIDTH - x : x);
-  const farOffset = facingRight ? -16 : 16;
-
-  const headClipId = `${idPrefix}-head-clip`;
-  const torsoMaskId = `${idPrefix}-torso-mask`;
-  const thighClipId = `${idPrefix}-thigh-clip`;
-  const shinClipId = `${idPrefix}-shin-clip`;
-  const upperArmClipId = `${idPrefix}-uarm-clip`;
-  const forearmClipId = `${idPrefix}-farm-clip`;
-
-  const img = (extraProps?: { clipPath?: string; mask?: string; style?: CSSProperties }) => (
-    <image
-      href={src}
-      x={0}
-      y={0}
-      width={RIG_NATIVE_WIDTH}
-      height={RIG_NATIVE_HEIGHT}
-      preserveAspectRatio="none"
-      style={{ pointerEvents: "none", ...extraProps?.style }}
-      clipPath={extraProps?.clipPath}
-      mask={extraProps?.mask}
-    />
-  );
+  const showOriginBlend = Boolean(originFrameSrc && originFrameSrc !== profileSrc);
+  const pivotX = facingRight ? RIG_NATIVE_WIDTH - RIG_HIP_X : RIG_HIP_X;
+  const glowId = `${idPrefix}-air-glow`;
 
   return (
     <g opacity={opacity} style={{ pointerEvents: "none" }}>
       <defs>
-        {/* Head clipped tightly above the purple jacket collar so tilting never drags collar chunks */}
-        <clipPath id={headClipId}>
-          <path
-            d="M 206 38 L 392 38 L 392 214 Q 354 236 312 240 Q 270 236 232 222 L 206 184 Z"
-            transform={mirrorTransform}
-          />
-        </clipPath>
-
-        {/* Torso + backpack + purple collar; only the narrow hanging arm sleeve interior is carved out */}
-        <mask id={torsoMaskId} maskUnits="userSpaceOnUse" x="0" y="0" width={RIG_NATIVE_WIDTH} height={RIG_NATIVE_HEIGHT}>
-          <g transform={mirrorTransform}>
-            <path
-              d="M 220 226 L 442 226 L 442 476 L 220 476 Z"
-              fill="white"
-            />
-            <rect x="284" y="314" width="54" height="114" rx="24" fill="black" />
-            <rect x="264" y="418" width="60" height="62" rx="22" fill="black" />
-          </g>
-        </mask>
-
-        {/* Clean full thigh slice starting below jacket hem; minimal outer-front cut avoids losing thigh volume */}
-        <clipPath id={thighClipId}>
-          <path
-            d="M 244 468 L 352 468 L 344 662 Q 302 680 258 662 Z"
-            transform={mirrorTransform}
-          />
-        </clipPath>
-
-        {/* Near shin + single sneaker slice */}
-        <clipPath id={shinClipId}>
-          <path
-            d="M 262 636 Q 304 618 348 636 L 368 784 L 368 870 L 202 870 L 202 786 L 266 748 Z"
-            transform={mirrorTransform}
-          />
-        </clipPath>
-
-        {/* Upper arm sleeve with rounded shoulder & elbow caps */}
-        <clipPath id={upperArmClipId}>
-          <rect x="278" y="286" width="68" height="138" rx="34" transform={mirrorTransform} />
-        </clipPath>
-
-        {/* Forearm + purple cuff + gloved hand */}
-        <clipPath id={forearmClipId}>
-          <path
-            d="M 272 396 Q 302 380 332 396 L 322 552 L 238 552 L 238 476 Z"
-            transform={mirrorTransform}
-          />
-        </clipPath>
+        <radialGradient id={glowId} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#7ef9ff" stopOpacity="0.6" />
+          <stop offset="55%" stopColor="#38bdf8" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="#0ea5e9" stopOpacity="0" />
+        </radialGradient>
       </defs>
 
       <g
@@ -188,132 +187,58 @@ export default function BackflipRig({ idPrefix, facingRight, handle, opacity = 1
           handle.root = el;
         }}
       >
-        {/* Subtle far-side leg silhouette (2 crisp vector shapes -> zero duplicate shoes & ultra-fast rendering) */}
+        <ellipse
+          ref={(el) => {
+            handle.speedGlow = el;
+          }}
+          cx={pivotX}
+          cy={RIG_HIP_Y}
+          rx="200"
+          ry="240"
+          fill={`url(#${glowId})`}
+          opacity={0}
+        />
         <g
-          transform={`translate(${farOffset} -6)`}
-          opacity="0.72"
+          ref={(el) => {
+            handle.squash = el;
+          }}
         >
           <g
             ref={(el) => {
-              handle.farThigh = el;
+              handle.skew = el;
             }}
           >
-            <rect
-              x={mx(300) - 34}
-              y={RIG_HIP_Y - 10}
-              width="68"
-              height="196"
-              rx="32"
-              fill="#1c1c26"
+            {showOriginBlend && (
+              <image
+                ref={(el) => {
+                  handle.originImg = el;
+                }}
+                href={originFrameSrc}
+                x={0}
+                y={0}
+                width={RIG_NATIVE_WIDTH}
+                height={RIG_NATIVE_HEIGHT}
+                preserveAspectRatio="xMidYMid meet"
+                opacity={1}
+                style={{ pointerEvents: "none" }}
+              />
+            )}
+            <image
+              ref={(el) => {
+                handle.profileImg = el;
+              }}
+              href={profileSrc}
+              x={0}
+              y={0}
+              width={RIG_NATIVE_WIDTH}
+              height={RIG_NATIVE_HEIGHT}
+              preserveAspectRatio="xMidYMid meet"
+              opacity={showOriginBlend ? 0 : 1}
+              style={{ pointerEvents: "none" }}
             />
-            <g
-              ref={(el) => {
-                handle.farShin = el;
-              }}
-            >
-              <rect
-                x={mx(306) - 29}
-                y={RIG_KNEE_Y - 10}
-                width="58"
-                height="182"
-                rx="26"
-                fill="#191922"
-              />
-              {/* Far sneaker silhouette */}
-              <path
-                d={`M ${mx(344)} ${RIG_FOOT_Y_OFFSET()} L ${mx(218)} ${RIG_FOOT_Y_OFFSET()} Q ${mx(210)} 822 ${mx(236)} 806 L ${mx(282)} 786 L ${mx(346)} 786 Z`}
-                fill="#1a2238"
-              />
-              <rect
-                x={facingRight ? mx(344) : mx(344)}
-                y="842"
-                width="124"
-                height="14"
-                rx="6"
-                fill="#4a5568"
-                transform={`translate(${facingRight ? 0 : -124} 0)`}
-              />
-            </g>
-          </g>
-        </g>
-
-        {/* Near Leg: thigh (pivots at hip) + shin/sneaker (pivots at knee) */}
-        <g
-          ref={(el) => {
-            handle.thigh = el;
-          }}
-        >
-          {/* Rounded charcoal pants joint cap at hip & knee to prevent bending gaps */}
-          <rect
-            x={mx(298) - 42}
-            y={RIG_HIP_Y - 18}
-            width="84"
-            height="196"
-            rx="40"
-            fill="#2b2a30"
-          />
-          {img({ clipPath: `url(#${thighClipId})` })}
-          <circle cx={mx(302)} cy={RIG_KNEE_Y} r="36" fill="#2c2b32" />
-          <g
-            ref={(el) => {
-              handle.shin = el;
-            }}
-          >
-            {img({ clipPath: `url(#${shinClipId})` })}
-          </g>
-        </g>
-
-        {/* Torso + Backpack + Head + Near Arm (all pivot from the hip) */}
-        <g
-          ref={(el) => {
-            handle.torso = el;
-          }}
-        >
-          {/* Matched dark navy jacket backing so swinging the arm never reveals a hole */}
-          <rect
-            x={mx(310) - 34}
-            y="302"
-            width="68"
-            height="156"
-            rx="28"
-            fill="#21283e"
-          />
-          {/* Rounded neck fill inside collar */}
-          <ellipse cx={mx(310)} cy="242" rx="28" ry="20" fill="#c98863" />
-          {img({ mask: `url(#${torsoMaskId})` })}
-
-          {/* Head (pivots at neck) */}
-          <g
-            ref={(el) => {
-              handle.head = el;
-            }}
-          >
-            {img({ clipPath: `url(#${headClipId})` })}
-          </g>
-
-          {/* Near Arm (pivots at shoulder) + Forearm/Hand (pivots at elbow) */}
-          <g
-            ref={(el) => {
-              handle.arm = el;
-            }}
-          >
-            <circle cx={mx(RIG_SHOULDER_X)} cy={RIG_SHOULDER_Y} r="30" fill="#2a2d47" />
-            {img({ clipPath: `url(#${upperArmClipId})` })}
-            <circle cx={mx(RIG_ELBOW_X)} cy={RIG_ELBOW_Y} r="24" fill="#252c44" />
-            <g
-              ref={(el) => {
-                handle.forearm = el;
-              }}
-            >
-              {img({ clipPath: `url(#${forearmClipId})` })}
-            </g>
           </g>
         </g>
       </g>
     </g>
   );
-}
-
-function RIG_FOOT_Y_OFFSET(): number {
-  return 852;
 }

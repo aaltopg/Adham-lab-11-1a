@@ -1,0 +1,316 @@
+.rbg-shell {
+  --rbg-cyan: #38bdf8;
+  --rbg-ice: #7ef9ff;
+  --rbg-amber: #fbbf24;
+  --rbg-purple: #a855f7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-height: 100svh;
+  width: 100%;
+  padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  background: radial-gradient(circle at 50% 8%, #0d2a4a 0%, #061224 58%, #030812 100%);
+  color: #f1f5f9;
+  font-family: var(--al11-font-ui, system-ui, -apple-system, sans-serif);
+}
+
+.rbg-topbar,
+.rbg-hud,
+.rbg-board-wrap,
+.rbg-controls-card {
+  width: min(100%, 560px);
+}
+
+.rbg-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.rbg-mode-group {
+  display: flex;
+  gap: 6px;
+}
+
+.rbg-ctrl-btn {
+  min-height: 36px;
+  padding: 6px 11px;
+  border-radius: 10px;
+  border: 1px solid rgb(56 189 248 / 40%);
+  background: rgb(11 28 54 / 92%);
+  color: #e0f2fe;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.rbg-ctrl-btn.is-active {
+  border-color: var(--rbg-ice);
+  background: linear-gradient(145deg, #0284c7, #1d4ed8);
+  color: #fff;
+}
+
+.rbg-hud {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
+}
+
+.rbg-player-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 11px;
+  border-radius: 13px;
+  background: rgb(10 24 48 / 90%);
+  border: 1px solid rgb(148 163 184 / 26%);
+}
+
+.rbg-player-card.is-turn {
+  border-color: var(--rbg-ice);
+  box-shadow: 0 0 14px rgb(56 189 248 / 32%);
+}
+
+.rbg-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #0ea5e9, #1d4ed8);
+  color: #fff;
+  font-weight: 900;
+}
+
+.rbg-player-card--1 .rbg-avatar {
+  background: linear-gradient(145deg, #a855f7, #4c1d95);
+}
+
+.rbg-player-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.rbg-player-meta strong {
+  display: block;
+  font-size: 0.86rem;
+  color: #f8fafc;
+}
+
+.rbg-player-meta small {
+  display: block;
+  font-size: 0.68rem;
+  color: #cbd5e1;
+}
+
+.rbg-score {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: var(--rbg-amber);
+}
+
+.rbg-board-wrap {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 2px solid rgb(56 189 248 / 55%);
+  background: #061224;
+  box-shadow: 0 18px 46px rgb(0 0 0 / 68%), 0 0 28px rgb(56 189 248 / 20%);
+}
+
+.rbg-board-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.rbg-token {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rbg-fallback {
+  padding: 40px 20px;
+  text-align: center;
+  color: #bae6fd;
+}
+
+.rbg-popup {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--rbg-ice);
+  background: rgb(6 18 40 / 94%);
+  color: #fff;
+  font-size: 0.84rem;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 60%);
+}
+
+.rbg-controls-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgb(11 26 52 / 94%), rgb(6 14 30 / 98%));
+  border: 1px solid rgb(56 189 248 / 42%);
+}
+
+.rbg-dice-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rbg-die {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 7px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #f8fafc, #cbd5e1);
+  border: 2px solid var(--rbg-cyan);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 45%);
+}
+
+.rbg-die--rolling {
+  animation: rbgDieSpin 0.25s linear infinite;
+}
+
+.rbg-pip {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #0f172a;
+}
+
+.rbg-pip--empty {
+  opacity: 0;
+}
+
+.rbg-status-col {
+  min-width: 0;
+  flex: 1;
+}
+
+.rbg-log {
+  margin: 0 0 5px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #f1f5f9;
+  line-height: 1.45;
+}
+
+.rbg-progress-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 0.72rem;
+  color: #bae6fd;
+  margin-bottom: 4px;
+}
+
+.rbg-status-col progress {
+  display: block;
+  width: 100%;
+  height: 7px;
+  accent-color: #38bdf8;
+}
+
+.rbg-action-row {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 8px;
+}
+
+.rbg-roll-btn,
+.rbg-radar-btn {
+  min-height: 46px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--rbg-ice);
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #fff;
+  cursor: pointer;
+}
+
+.rbg-roll-btn {
+  background: linear-gradient(145deg, #0284c7, #1d4ed8);
+  box-shadow: 0 0 18px rgb(56 189 248 / 32%);
+}
+
+.rbg-radar-btn {
+  border-color: var(--rbg-purple);
+  background: linear-gradient(145deg, #7e22ce, #312e81);
+}
+
+.rbg-roll-btn:disabled,
+.rbg-radar-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.rbg-sub-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.rbg-mini-btn {
+  min-height: 34px;
+  padding: 5px 11px;
+  border-radius: 9px;
+  border: 1px solid rgb(56 189 248 / 32%);
+  background: rgb(12 28 54 / 88%);
+  color: #bae6fd;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.rbg-win-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgb(6 78 59 / 72%);
+  border: 1px solid #34d399;
+  color: #d1fae5;
+  text-align: center;
+}
+
+@keyframes rbgDieSpin {
+  0% { transform: rotate(0deg) scale(1.04); }
+  50% { transform: rotate(180deg) scale(0.95); }
+  100% { transform: rotate(360deg) scale(1.04); }
+}
+
+@media (max-width: 480px) {
+  .rbg-action-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rbg-token,
+  .rbg-die--rolling {
+    animation: none !important;
+    transition: none !important;
+  }
+}

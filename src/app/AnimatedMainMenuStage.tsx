@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import BackflipRig, { applyPoseToRig, createEmptyRigHandle } from "./BackflipRig";
 import {
   BACKFLIP_DURATION_MS,
@@ -135,18 +135,18 @@ export default function AnimatedMainMenuStage({
   const eyeLidRRef = useRef<SVGGElement>(null);
   const eyeLashLRef = useRef<SVGPathElement>(null);
   const eyeLashRRef = useRef<SVGPathElement>(null);
-  const shadowRef = useRef<SVGEllipseElement>(null);
+  const shadowRef = useRef<SVGGElement>(null);
   const shockwaveRef = useRef<SVGEllipseElement>(null);
   const castShadowRef = useRef<SVGEllipseElement>(null);
-  const lightCyanRef = useRef<SVGPolygonElement>(null);
-  const lightPurpleRef = useRef<SVGPolygonElement>(null);
+  const lightCyanRef = useRef<SVGGElement>(null);
+  const lightPurpleRef = useRef<SVGGElement>(null);
   const floorBounceCyanRef = useRef<SVGEllipseElement>(null);
   const floorBouncePurpleRef = useRef<SVGEllipseElement>(null);
   const pedestalShadowsRef = useRef<SVGGElement>(null);
   const buttonSheenRefs = useRef<(SVGRectElement | null)[]>([null, null, null, null, null]);
   const moteRefs = useRef<(SVGCircleElement | null)[]>([null, null, null, null]);
   const mainRigRef = useRef(createEmptyRigHandle());
-  const echoWrapRefs = useRef<(SVGGElement | null)[]>([null, null, null]);
+  const arcTrailRef = useRef<SVGPathElement>(null);
   const titleLayerRef = useRef<SVGGElement>(null);
   const targetRef = useRef({ x: 0, y: 0 });
   const currentRef = useRef({ x: 0, y: 0 });
@@ -168,6 +168,7 @@ export default function AnimatedMainMenuStage({
   const lastPointerHandledAtRef = useRef(0);
   const jumpTimerRef = useRef<number | null>(null);
   const jumpOriginAngleRef = useRef(0);
+  const [jumpOriginFrame, setJumpOriginFrame] = useState<string>(ADHAM_TURNTABLE_FRAMES[0]);
   const jumpRafRef = useRef<number | null>(null);
   const isJumpingRef = useRef(false);
   const lastDragXRef = useRef(0);
@@ -270,12 +271,9 @@ export default function AnimatedMainMenuStage({
         droneEyeRef.current.setAttribute("opacity", (0.3 + eyePulse * 0.48).toFixed(2));
       }
       if (droneScanRef.current) {
-        const scanSweep = Math.sin(sec * 1.8) * 18;
-        const scanOpacity = 0.12 + 0.09 * (0.5 + 0.5 * Math.sin(sec * 3.1));
-        droneScanRef.current.setAttribute(
-          "points",
-          `926,812 952,812 ${(868 + scanSweep).toFixed(1)},975 ${(800 + scanSweep).toFixed(1)},960`,
-        );
+        const scanTilt = Math.sin(sec * 1.8) * 6.5;
+        const scanOpacity = 0.12 + 0.08 * (0.5 + 0.5 * Math.sin(sec * 3.1));
+        droneScanRef.current.setAttribute("transform", `rotate(${scanTilt.toFixed(2)} 939 812)`);
         droneScanRef.current.setAttribute("opacity", scanOpacity.toFixed(2));
       }
 
@@ -306,46 +304,48 @@ export default function AnimatedMainMenuStage({
         eyeLashRRef.current.setAttribute("opacity", (Math.min(1, blink * 1.3)).toFixed(2));
       }
 
-      // 3. Sweeping volumetric ceiling lights + synchronized cast shadows
+      // 3. Sweeping volumetric ceiling lights + synchronized cast shadows (pure GPU transform/opacity — zero polygon thrashing)
       const lightX = Math.sin(sec * 0.52); // -1 (left) -> +1 (right)
-      const lightCyanShift = lightX * 155;
-      const lightPurpleShift = Math.sin(sec * 0.44 + 1.9) * 145;
+      const lightCyanShift = lightX * 145;
+      const lightPurpleShift = Math.sin(sec * 0.44 + 1.9) * 135;
       if (lightCyanRef.current) {
         lightCyanRef.current.setAttribute(
-          "points",
-          `${(220 + lightCyanShift * 0.35).toFixed(1)},0 ${(430 + lightCyanShift * 0.35).toFixed(1)},0 ${(760 + lightCyanShift).toFixed(1)},1920 ${(260 + lightCyanShift).toFixed(1)},1920`,
+          "transform",
+          `translate(${lightCyanShift.toFixed(1)} 0) rotate(${(lightX * 4.2).toFixed(2)} 380 0)`,
         );
-        lightCyanRef.current.setAttribute("opacity", (0.2 + 0.09 * (0.5 + 0.5 * Math.sin(sec * 1.25))).toFixed(2));
+        lightCyanRef.current.setAttribute("opacity", (0.24 + 0.09 * (0.5 + 0.5 * Math.sin(sec * 1.25))).toFixed(2));
       }
       if (lightPurpleRef.current) {
+        const pNorm = Math.sin(sec * 0.44 + 1.9);
         lightPurpleRef.current.setAttribute(
-          "points",
-          `${(650 + lightPurpleShift * 0.35).toFixed(1)},0 ${(870 + lightPurpleShift * 0.35).toFixed(1)},0 ${(830 + lightPurpleShift).toFixed(1)},1920 ${(300 + lightPurpleShift).toFixed(1)},1920`,
+          "transform",
+          `translate(${lightPurpleShift.toFixed(1)} 0) rotate(${(pNorm * 3.8).toFixed(2)} 710 0)`,
         );
-        lightPurpleRef.current.setAttribute("opacity", (0.18 + 0.09 * (0.5 + 0.5 * Math.cos(sec * 1.05))).toFixed(2));
+        lightPurpleRef.current.setAttribute("opacity", (0.21 + 0.09 * (0.5 + 0.5 * Math.cos(sec * 1.05))).toFixed(2));
       }
       if (floorBounceCyanRef.current) {
         const b = 0.5 + 0.5 * Math.sin(sec * 1.6);
-        floorBounceCyanRef.current.setAttribute("cx", (265 + lightX * 65).toFixed(1));
-        floorBounceCyanRef.current.setAttribute("opacity", (0.22 + b * 0.16).toFixed(2));
+        floorBounceCyanRef.current.setAttribute("transform", `translate(${(lightX * 65).toFixed(1)} 0)`);
+        floorBounceCyanRef.current.setAttribute("opacity", (0.22 + b * 0.14).toFixed(2));
       }
       if (floorBouncePurpleRef.current) {
         const b = 0.5 + 0.5 * Math.cos(sec * 1.35);
-        floorBouncePurpleRef.current.setAttribute("cx", (560 - lightX * 85).toFixed(1));
-        floorBouncePurpleRef.current.setAttribute("opacity", (0.24 + b * 0.16).toFixed(2));
+        floorBouncePurpleRef.current.setAttribute("transform", `translate(${(-lightX * 85).toFixed(1)} 0)`);
+        floorBouncePurpleRef.current.setAttribute("opacity", (0.24 + b * 0.14).toFixed(2));
       }
 
-      // Dynamic cast shadow moves opposite the sweeping overhead light and reacts to backflip height
+      // Dynamic cast shadow moves opposite the sweeping overhead light and reacts to backflip height (pure transform)
       const h = jumpHeightRef.current;
       const rigScale = 903 / 640;
       if (castShadowRef.current) {
-        const cx = 540 + jumpHipXRef.current * rigScale - lightX * 82;
-        const rx = (212 + Math.abs(lightX) * 52) * (1 - 0.54 * h);
-        const ry = 42 * (1 - 0.52 * h);
-        const opacity = (0.44 + 0.14 * Math.abs(lightX)) * (1 - 0.72 * h);
-        castShadowRef.current.setAttribute("cx", cx.toFixed(1));
-        castShadowRef.current.setAttribute("rx", Math.max(40, rx).toFixed(1));
-        castShadowRef.current.setAttribute("ry", Math.max(10, ry).toFixed(1));
+        const tx = jumpHipXRef.current * rigScale - lightX * 78;
+        const sx = (0.95 + Math.abs(lightX) * 0.22) * (1 - 0.54 * h);
+        const sy = 1 - 0.52 * h;
+        const opacity = (0.42 + 0.14 * Math.abs(lightX)) * (1 - 0.72 * h);
+        castShadowRef.current.setAttribute(
+          "transform",
+          `translate(${(540 + tx).toFixed(1)} 1718) scale(${Math.max(0.2, sx).toFixed(3)} ${Math.max(0.2, sy).toFixed(3)})`,
+        );
         castShadowRef.current.setAttribute("opacity", opacity.toFixed(2));
       }
       if (pedestalShadowsRef.current) {
@@ -404,6 +404,16 @@ export default function AnimatedMainMenuStage({
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
   }, []);
+
+  // Apply pose 0 synchronously when BackflipRig mounts so frame 0 never flashes upright before crouch.
+  useLayoutEffect(() => {
+    if (!isJumping) return;
+    const pose0 = solveBackflipPose(0, jumpSide === "right");
+    applyPoseToRig(mainRigRef.current, pose0, jumpSide === "right");
+    if (arcTrailRef.current) {
+      arcTrailRef.current.setAttribute("opacity", "0");
+    }
+  }, [isJumping, jumpSide]);
 
   useEffect(() => {
     return () => {
@@ -514,13 +524,14 @@ export default function AnimatedMainMenuStage({
     jumpHeightRef.current = 0;
     jumpHipXRef.current = 0;
     if (shadowRef.current) {
-      shadowRef.current.setAttribute("cx", "540");
-      shadowRef.current.setAttribute("rx", "195");
-      shadowRef.current.setAttribute("ry", "36");
+      shadowRef.current.setAttribute("transform", "translate(540 1715) scale(1 1)");
       shadowRef.current.setAttribute("opacity", "0.62");
     }
     if (shockwaveRef.current) {
       shockwaveRef.current.setAttribute("opacity", "0");
+    }
+    if (arcTrailRef.current) {
+      arcTrailRef.current.setAttribute("opacity", "0");
     }
     if (!isJumpingRef.current) return;
     isJumpingRef.current = false;
@@ -537,6 +548,8 @@ export default function AnimatedMainMenuStage({
 
     const originAngle = normalizeAngle(angleRef.current);
     jumpOriginAngleRef.current = originAngle;
+    const nearestIdx = Math.round(originAngle / 45) % 8;
+    setJumpOriginFrame(ADHAM_TURNTABLE_FRAMES[nearestIdx] ?? ADHAM_TURNTABLE_FRAMES[0]);
     // Flip strictly in side profile: left-facing (270°) matches the reference sequence,
     // unless Adham is already turned toward the right profile (45°–135°).
     const useRightProfile = originAngle >= 45 && originAngle <= 135;
@@ -563,57 +576,52 @@ export default function AnimatedMainMenuStage({
         const pose = solveBackflipPose(p, useRightProfile);
         applyPoseToRig(mainRigRef.current, pose, useRightProfile);
 
-        // Update 3 lightweight single-image stroboscopic echoes along the parabolic arc (zero GPU stutter).
-        const hipPivotX = useRightProfile ? RIG_NATIVE_WIDTH - RIG_HIP_X : RIG_HIP_X;
-        const echoOffsets = [0.065, 0.13, 0.195];
-        const echoAlphas = [0.28, 0.18, 0.10];
-        for (let i = 0; i < 3; i += 1) {
-          const ep = p - echoOffsets[i];
-          const wrap = echoWrapRefs.current[i];
-          if (!wrap) continue;
-          if (ep <= 0.18 || ep >= 0.86) {
-            wrap.setAttribute("opacity", "0");
-            continue;
+        // Draw a sleek curved glowing motion trail behind Adham's center of mass while airborne.
+        if (arcTrailRef.current) {
+          if (p >= 0.22 && p <= 0.84) {
+            const hipPivotX = useRightProfile ? RIG_NATIVE_WIDTH - RIG_HIP_X : RIG_HIP_X;
+            const samples = 8;
+            const pts: string[] = [];
+            for (let i = samples; i >= 0; i -= 1) {
+              const ep = Math.max(0.21, p - i * 0.032);
+              const ePose = solveBackflipPose(ep, useRightProfile);
+              const px = hipPivotX + ePose.hipX * 0.85;
+              const py = 486 - 255 * ePose.heightRatio;
+              pts.push(`${i === samples ? "M" : "L"} ${px.toFixed(1)} ${py.toFixed(1)}`);
+            }
+            const trailAlpha = Math.sin(Math.min(1, (p - 0.22) / 0.62) * Math.PI) * 0.68;
+            arcTrailRef.current.setAttribute("d", pts.join(" "));
+            arcTrailRef.current.setAttribute("opacity", trailAlpha.toFixed(2));
+          } else {
+            arcTrailRef.current.setAttribute("opacity", "0");
           }
-          const echoPose = solveBackflipPose(ep, useRightProfile);
-          if (!echoPose.airborne) {
-            wrap.setAttribute("opacity", "0");
-            continue;
-          }
-          wrap.setAttribute("opacity", String(echoAlphas[i]));
-          wrap.setAttribute(
-            "transform",
-            `translate(${echoPose.hipX.toFixed(2)} ${echoPose.hipY.toFixed(2)}) rotate(${echoPose.bodyAngleDeg.toFixed(2)} ${hipPivotX} ${RIG_HIP_Y})`,
-          );
         }
 
-        // Trigger ground landing shockwave ring strictly at touchdown (p >= 0.80).
+        // Trigger ground landing shockwave ring strictly at touchdown (p >= 0.80) using pure GPU transform.
         if (shockwaveRef.current) {
           if (p >= 0.80 && p <= 0.99) {
             const sp = (p - 0.80) / 0.19;
             const eased = 1 - (1 - sp) * (1 - sp);
-            const sx = 120 + eased * 185;
-            const sy = 22 + eased * 32;
+            const sx = 0.8 + eased * 1.35;
+            const sy = 0.8 + eased * 1.15;
             const cx = 540 + pose.hipX * rigScale;
-            shockwaveRef.current.setAttribute("cx", cx.toFixed(1));
-            shockwaveRef.current.setAttribute("rx", sx.toFixed(1));
-            shockwaveRef.current.setAttribute("ry", sy.toFixed(1));
-            shockwaveRef.current.setAttribute("stroke-width", (7 * (1 - eased) + 1.5).toFixed(1));
+            shockwaveRef.current.setAttribute("transform", `translate(${cx.toFixed(1)} 1715) scale(${sx.toFixed(3)} ${sy.toFixed(3)})`);
+            shockwaveRef.current.setAttribute("stroke-width", (6 * (1 - eased) + 1.5).toFixed(1));
             shockwaveRef.current.setAttribute("opacity", ((1 - eased) * 0.88).toFixed(2));
           } else {
             shockwaveRef.current.setAttribute("opacity", "0");
           }
         }
 
-        // Sync dynamic ground contact shadow & cast shadow to real COM position and height.
+        // Sync dynamic ground contact shadow & cast shadow to real COM position and height via GPU transform.
         jumpHeightRef.current = pose.heightRatio;
         jumpHipXRef.current = pose.hipX;
         if (shadowRef.current) {
           const h = pose.heightRatio;
           const cx = 540 + pose.hipX * rigScale;
-          shadowRef.current.setAttribute("cx", cx.toFixed(1));
-          shadowRef.current.setAttribute("rx", Math.round(195 * (1 - 0.56 * h)).toString());
-          shadowRef.current.setAttribute("ry", Math.round(36 * (1 - 0.54 * h)).toString());
+          const sx = Math.max(0.28, 1 - 0.56 * h);
+          const sy = Math.max(0.28, 1 - 0.54 * h);
+          shadowRef.current.setAttribute("transform", `translate(${cx.toFixed(1)} 1715) scale(${sx.toFixed(3)} ${sy.toFixed(3)})`);
           shadowRef.current.setAttribute("opacity", (0.62 * (1 - 0.72 * h)).toFixed(2));
         }
 
@@ -1068,12 +1076,16 @@ export default function AnimatedMainMenuStage({
               />
             </g>
 
-            {/* 1.5 إضاءة حجمية متحركة في الخلفية وانعكاسات أرضية */}
-            <g id="layer-ambient-lighting" style={{ mixBlendMode: "screen", pointerEvents: "none" }} aria-hidden="true">
-              <polygon ref={lightCyanRef} points="220,0 430,0 760,1920 260,1920" fill="url(#ammSpotCyan)" opacity="0.22" />
-              <polygon ref={lightPurpleRef} points="650,0 870,0 830,1920 300,1920" fill="url(#ammSpotPurple)" opacity="0.2" />
-              <ellipse ref={floorBounceCyanRef} cx="265" cy="1470" rx="290" ry="165" fill="url(#ammFloorBounceCyan)" opacity="0.26" />
-              <ellipse ref={floorBouncePurpleRef} cx="560" cy="1665" rx="340" ry="140" fill="url(#ammFloorBouncePurple)" opacity="0.28" />
+            {/* 1.5 إضاءة حجمية متحركة في الخلفية وانعكاسات أرضية (GPU transform بدون mix-blend-mode لتفادي أي تقطيع أثناء القفز) */}
+            <g id="layer-ambient-lighting" style={{ pointerEvents: "none" }} aria-hidden="true">
+              <g ref={lightCyanRef} opacity="0.24">
+                <polygon points="260,0 490,0 740,1920 180,1920" fill="url(#ammSpotCyan)" />
+              </g>
+              <g ref={lightPurpleRef} opacity="0.21">
+                <polygon points="620,0 850,0 920,1920 340,1920" fill="url(#ammSpotPurple)" />
+              </g>
+              <ellipse ref={floorBounceCyanRef} cx="265" cy="1470" rx="280" ry="155" fill="url(#ammFloorBounceCyan)" opacity="0.24" />
+              <ellipse ref={floorBouncePurpleRef} cx="560" cy="1665" rx="320" ry="135" fill="url(#ammFloorBouncePurple)" opacity="0.26" />
             </g>
 
             {/* ذرات إضاءة هولوجرام للعمق (متحركة عبر rAF) */}
@@ -1190,35 +1202,37 @@ export default function AnimatedMainMenuStage({
             {/* ظل إلقاء ديناميكي يتحرك بعكس اتجاه الإضاءة العلوية */}
             <ellipse
               ref={castShadowRef}
-              cx="540"
-              cy="1718"
-              rx="224"
+              cx="0"
+              cy="0"
+              rx="220"
               ry="42"
+              transform="translate(540 1718)"
               fill="url(#ammContactShadow)"
-              opacity="0.48"
+              opacity="0.44"
               style={{ pointerEvents: "none" }}
               aria-hidden="true"
             />
 
             {/* ظل تلامس أرضي ديناميكي يتكيف مع زاوية الدوران والقفز (بدون أنيميشن CSS متعارض أثناء القفز) */}
-            <ellipse
-              ref={shadowRef}
-              className={isJumping ? undefined : "amm-anim-char-shadow"}
-              cx="540"
-              cy="1715"
-              rx={Math.round(195 * shadowScaleX)}
-              ry="36"
-              fill="url(#ammContactShadow)"
-              aria-hidden="true"
-            />
+            <g ref={shadowRef} transform="translate(540 1715)" style={{ pointerEvents: "none" }} aria-hidden="true">
+              <ellipse
+                className={isJumping ? undefined : "amm-anim-char-shadow"}
+                cx="0"
+                cy="0"
+                rx={Math.round(195 * shadowScaleX)}
+                ry="36"
+                fill="url(#ammContactShadow)"
+              />
+            </g>
 
             {/* موجة هبوط أرضية دقيقة تُفعَّل فقط لحظة ملامسة الأرض (p >= 0.80) */}
             <ellipse
               ref={shockwaveRef}
-              cx="540"
-              cy="1715"
-              rx="120"
-              ry="22"
+              cx="0"
+              cy="0"
+              rx="145"
+              ry="26"
+              transform="translate(540 1715)"
               fill="none"
               stroke="#7ef9ff"
               strokeWidth="6"
@@ -1227,50 +1241,38 @@ export default function AnimatedMainMenuStage({
               aria-hidden="true"
             />
 
-            {/* 5. الشخصية ثلاثية الأبعاد (دوران 360° + شقلبة خلفية 360° بدون فلتر قد يقصّ الشخصية أثناء الطيران) */}
+            {/* 5. الشخصية ثلاثية الأبعاد (دوران 360° + شقلبة خلفية 360° بدون تبديل فلتر/clipPath أثناء الطيران) */}
             <g
               id="layer-character"
               ref={charLayerRef}
-              className={`amm-layer amm-anim-char${isJumping ? " amm-anim-char--jumping" : " amm-layer--depth"}`}
+              className={`amm-layer amm-anim-char${isJumping ? " amm-anim-char--jumping" : ""}`}
               data-depth="0.04"
               data-angle={roundedAngle}
               data-jumping={isJumping ? "true" : "false"}
-              clipPath={isJumping ? undefined : "url(#clip-character)"}
             >
-              {/* أثناء الشقلبة الخلفية: مجسم مفصلي جانبي واقعي + 3 آثار حركة خفيفة وسلسة */}
+              {/* أثناء الشقلبة الخلفية: مجسم مفصلي جانبي واقعي + مسار قوس ضوئي ناعم */}
               {isJumping ? (
                 <g transform="translate(88.5 504) scale(1.4109375)" aria-hidden="true">
-                  {[0, 1, 2].map((idx) => (
-                    <g
-                      key={idx}
-                      ref={(el) => {
-                        echoWrapRefs.current[idx] = el;
-                      }}
-                      opacity={0}
-                    >
-                      <image
-                        href={
-                          jumpSide === "right"
-                            ? "/assets/aistudio/turntable/adham_090.png"
-                            : "/assets/aistudio/turntable/adham_270.png"
-                        }
-                        x={0}
-                        y={0}
-                        width={RIG_NATIVE_WIDTH}
-                        height={RIG_NATIVE_HEIGHT}
-                        preserveAspectRatio="none"
-                        style={{ pointerEvents: "none" }}
-                      />
-                    </g>
-                  ))}
+                  <path
+                    ref={arcTrailRef}
+                    d=""
+                    fill="none"
+                    stroke="#7ef9ff"
+                    strokeWidth="12"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    opacity={0}
+                    style={{ pointerEvents: "none" }}
+                  />
                   <BackflipRig
                     idPrefix="amm-main-flip"
                     facingRight={jumpSide === "right"}
+                    originFrameSrc={jumpOriginFrame}
                     handle={mainRigRef.current}
                   />
                 </g>
               ) : (
-                <g>
+                <g className="amm-layer--depth" clipPath="url(#clip-character)">
                   {ADHAM_TURNTABLE_FRAMES.map((frameSrc, idx) => {
                     const weight = frameWeights[idx] ?? 0;
                     return (

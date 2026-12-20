@@ -107,7 +107,6 @@
 .amm-layer {
   transform-box: fill-box;
   transform-origin: center;
-  will-change: transform, translate;
 }
 
 .amm-layer--bg {
@@ -129,7 +128,8 @@
 }
 
 .amm-anim-char--jumping {
-  animation: none;
+  animation: none !important;
+  transform: none !important;
 }
 
 .amm-char-jump-arc {
@@ -197,7 +197,7 @@
 
 .amm-anim-char-shadow {
   transform-box: view-box;
-  transform-origin: 540px 1715px;
+  transform-origin: 0px 0px;
   animation: ammShadowBreath 4.2s ease-in-out infinite;
 }
 
