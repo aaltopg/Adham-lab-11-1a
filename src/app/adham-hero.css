@@ -1,0 +1,8 @@
+.adham-hero-canvas { position: relative; display: grid; place-items: center; width: min(100%, 360px); min-height: 300px; isolation: isolate; }
+.adham-hero-canvas__pending { position: relative; display: grid; place-items: center; align-content: center; gap: .55rem; width: min(78%, 250px); aspect-ratio: 3 / 4; overflow: hidden; border: 2px solid rgb(176 249 255 / 48%); border-radius: 48% 48% 24px 24px; color: #B0F9FF; background: linear-gradient(155deg, #1A2A44, #10172B 65%, #070B14); box-shadow: 0 0 42px rgb(176 249 255 / 18%), inset 0 0 32px rgb(186 41 226 / 12%); text-align: center; }
+.adham-hero-canvas__pending strong { z-index: 1; font: 900 1.6rem/1 system-ui, sans-serif; letter-spacing: .12em; }
+.adham-hero-canvas__pending small { z-index: 1; max-width: 80%; color: #fff; font-size: .75rem; }
+.adham-hero-canvas__halo { position: absolute; inset: 13% 10% 28%; border: 1px solid rgb(176 249 255 / 35%); border-radius: 50%; box-shadow: 0 0 36px rgb(176 249 255 / 20%); }
+.adham-hero-canvas__badge { z-index: 1; display: grid; place-items: center; width: 62px; height: 34px; border: 1px solid #B0F9FF; border-radius: 8px; background: #070B14; color: #B0F9FF; font-weight: 900; box-shadow: 0 0 18px rgb(176 249 255 / 30%); }
+.adham-hero-canvas__art { display: block; width: 100%; height: auto; object-fit: contain; filter: drop-shadow(0 18px 24px rgb(0 0 0 / 45%)); }
+@media (prefers-reduced-motion: reduce) { .adham-hero-canvas * { animation: none !important; transition: none !important; } }

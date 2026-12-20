@@ -1,0 +1,5 @@
+.companion-robot { position: relative; display: inline-grid; place-items: center; width: 104px; min-height: 100px; color: #B0F9FF; filter: drop-shadow(0 8px 16px rgb(0 0 0 / 35%)); }
+.companion-robot__art { width: 100%; overflow: visible; animation: al11-robot-hover 3.2s ease-in-out infinite; }
+.companion-robot__speech-bubble { position: absolute; z-index: 2; left: 72%; right: auto; bottom: 74%; width: max-content; max-width: 190px; padding: .55rem .8rem; border: 1px solid #B0F9FF; border-radius: 14px; background: #10172B; color: #fff; font: 700 .85rem/1.4 system-ui, sans-serif; box-shadow: 0 8px 20px rgb(0 0 0 / 30%); }
+@keyframes al11-robot-hover { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@media (prefers-reduced-motion: reduce) { .companion-robot__art { animation: none; } }

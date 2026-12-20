@@ -1,0 +1,9 @@
+.studio-color-lab fieldset{border:1px solid #44618b;border-radius:12px;margin:12px 0}
+.studio-color-lab input{display:block;width:100%;margin:12px 0;accent-color:#42c7d8}
+.studio-mix-preview{height:100px;border:2px solid #8194b1;border-radius:16px}
+@media(max-width:600px){
+  .creator-studio .studio-swatch{width:44px;height:44px;min-width:44px}
+  .creator-studio .studio-options{gap:10px}
+  .creator-studio .studio-block-grid{gap:2px;padding:4px}
+  .creator-studio .studio-block-grid button{min-height:32px}
+}

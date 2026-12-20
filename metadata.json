@@ -1,0 +1,6 @@
+{
+  "name": "ADHAM LAB 11",
+  "description": "ADHAM LAB 11 — interactive futuristic adventure lab with Visual Vault, Logic Core, Secret Missions, Color Forge, Creator's Garage, Invention Gallery, and Birthday 11 stage.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

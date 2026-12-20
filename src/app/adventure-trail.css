@@ -1,0 +1,12 @@
+.adventure-trail{--trail-color:#53d9f5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:14px 0;position:relative}
+.adventure-trail.trail-1{--trail-color:#ff9c65}
+.adventure-trail.trail-2{--trail-color:#80e2ad}
+.trail-stop{position:relative;display:flex;align-items:center;flex-direction:column;gap:4px;color:#8192ae;min-width:0}
+.trail-stop:not(:last-child):after{content:"";position:absolute;top:18px;right:calc(50% + 19px);width:calc(100% - 34px);height:3px;background:#344764;z-index:0}
+.trail-stop.visited:not(:last-child):after{background:var(--trail-color)}
+.trail-stop span{display:grid;place-items:center;width:36px;height:36px;border:1px solid #465978;background:#17243c;border-radius:10px;z-index:1}
+.trail-stop svg{width:25px;height:25px}
+.trail-stop small{font-size:11px;white-space:nowrap}
+.trail-stop.visited{color:var(--trail-color)}
+.trail-stop.current span{border-color:var(--trail-color);box-shadow:0 0 12px color-mix(in srgb,var(--trail-color),transparent 65%)}
+@media(max-width:380px){.adventure-trail{gap:2px}.trail-stop span{width:30px;height:30px;border-radius:8px}.trail-stop svg{width:21px;height:21px}.trail-stop small{font-size:9px;white-space:normal;text-align:center;line-height:1.25;overflow-wrap:anywhere}.trail-stop:not(:last-child):after{top:14px;right:calc(50% + 16px);width:calc(100% - 28px)}}

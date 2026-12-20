@@ -1,0 +1,667 @@
+.amm-shell {
+  --amm-cyan: #7ef9ff;
+  --amm-cyan-soft: #b0f9ff;
+  --amm-purple: #a855f7;
+  --amm-gold: #ffc66b;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 100svh;
+  width: 100%;
+  padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  background: radial-gradient(circle at 50% 24%, #152246 0%, #090e20 55%, #050711 100%);
+  color: #f1f5f9;
+  font-family: var(--al11-font-ui, system-ui, -apple-system, sans-serif);
+  overflow: hidden;
+}
+
+.amm-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: min(100%, 460px);
+  z-index: 4;
+}
+
+.amm-controls__group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.amm-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid rgb(126 249 255 / 42%);
+  border-radius: 10px;
+  background: linear-gradient(145deg, rgb(20 35 66 / 92%), rgb(10 17 36 / 95%));
+  color: #e2e8f0;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgb(0 0 0 / 35%), inset 0 1px rgb(255 255 255 / 12%);
+  transition: border-color 0.16s ease, filter 0.16s ease, transform 0.12s ease;
+}
+
+.amm-ctrl-btn:hover,
+.amm-ctrl-btn:focus-visible {
+  border-color: #fff;
+  filter: brightness(1.16);
+  outline: 2px solid var(--amm-cyan);
+  outline-offset: 2px;
+}
+
+.amm-ctrl-btn:active {
+  transform: translateY(1px);
+}
+
+.amm-ctrl-btn--icon {
+  min-width: 36px;
+  padding: 6px 9px;
+}
+
+.amm-stage {
+  position: relative;
+  height: min(calc(100svh - 118px), calc(96vw * 16 / 9));
+  max-width: 96vw;
+  aspect-ratio: 9 / 16;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #0b1026;
+  box-shadow: 0 24px 80px rgb(0 0 0 / 78%), 0 0 34px rgb(0 212 255 / 22%);
+  touch-action: pan-y;
+}
+
+.amm-stage__fallback {
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+  background: linear-gradient(160deg, #132247, #080d1d);
+  color: var(--amm-cyan-soft);
+}
+
+.amm-stage__fallback strong {
+  font-size: 1.5rem;
+  letter-spacing: 0.12em;
+}
+
+.amm-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  user-select: none;
+}
+
+.amm-layer {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, translate;
+}
+
+.amm-layer--bg {
+  filter: brightness(0.92) saturate(0.95);
+}
+
+.amm-layer--depth {
+  filter: url(#ammDepthShadow);
+}
+
+.amm-anim-title {
+  animation: ammFloatTitle 4s ease-in-out infinite;
+}
+
+.amm-anim-char {
+  transform-box: view-box;
+  transform-origin: 540px 1715px;
+  animation: ammCharBreath 4.2s ease-in-out infinite;
+}
+
+.amm-anim-char--jumping {
+  animation: none;
+}
+
+.amm-char-jump-arc {
+  will-change: transform;
+}
+
+.amm-char-flip-spin {
+  will-change: transform;
+}
+
+.amm-backflip-echo {
+  pointer-events: none;
+  opacity: 0;
+  filter: drop-shadow(0 0 18px rgb(126 249 255 / 72%)) saturate(1.15) brightness(1.06);
+}
+
+.amm-backflip-echo-arc {
+  transform-box: view-box;
+  transform-origin: 540px 1715px;
+  will-change: transform, opacity;
+  animation: ammBackflipArcLeft 1.08s cubic-bezier(0.22, 0.85, 0.34, 1) forwards;
+}
+
+.amm-backflip-echo-arc--right {
+  animation-name: ammBackflipArcRight;
+}
+
+.amm-backflip-echo-spin {
+  transform-box: view-box;
+  transform-origin: 540px 1125px;
+  will-change: transform;
+  animation: ammBackflipSpinLeft 1.08s linear forwards;
+}
+
+.amm-backflip-echo-spin--right {
+  animation-name: ammBackflipSpinRight;
+}
+
+.amm-backflip-echo--1 .amm-backflip-echo-arc,
+.amm-backflip-echo--1 .amm-backflip-echo-spin {
+  animation-delay: 0.055s;
+}
+
+.amm-backflip-echo--1 {
+  animation: ammEchoFade1 1.08s ease-out forwards;
+}
+
+.amm-backflip-echo--2 .amm-backflip-echo-arc,
+.amm-backflip-echo--2 .amm-backflip-echo-spin {
+  animation-delay: 0.11s;
+}
+
+.amm-backflip-echo--2 {
+  animation: ammEchoFade2 1.08s ease-out forwards;
+}
+
+.amm-backflip-echo--3 .amm-backflip-echo-arc,
+.amm-backflip-echo--3 .amm-backflip-echo-spin {
+  animation-delay: 0.165s;
+}
+
+.amm-backflip-echo--3 {
+  animation: ammEchoFade3 1.08s ease-out forwards;
+}
+
+.amm-anim-char-shadow {
+  transform-box: view-box;
+  transform-origin: 540px 1715px;
+  animation: ammShadowBreath 4.2s ease-in-out infinite;
+}
+
+.amm-shadow-jump {
+  animation: ammShadowJump 1.08s ease-in-out forwards;
+}
+
+.amm-landing-shockwave {
+  fill: none;
+  stroke: var(--amm-cyan);
+  stroke-width: 6;
+  pointer-events: none;
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 540px 1715px;
+  animation: ammLandingShockwave 1.08s ease-out forwards;
+}
+
+.amm-eye-blink,
+.amm-eye-lash {
+  pointer-events: none;
+}
+
+.amm-mote {
+  animation: ammMoteFloat 8s linear infinite;
+  pointer-events: none;
+}
+
+.amm-anim-drone {
+  will-change: transform;
+}
+
+.amm-anim-portal {
+  transform-box: view-box;
+  transform-origin: 155px 1045px;
+  animation: ammPortalPulse 4.2s ease-in-out infinite;
+}
+
+.amm-anim-play {
+  transform-box: view-box;
+  transform-origin: 540px 1495px;
+  animation: ammPlayPulse 2.2s ease-in-out infinite;
+}
+
+.amm-btn-zone {
+  cursor: pointer;
+  outline: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease, opacity 0.18s ease;
+}
+
+.amm-btn-zone__surface {
+  transition: fill 0.18s ease, stroke 0.18s ease, stroke-width 0.18s ease;
+}
+
+.amm-btn-zone:hover,
+.amm-btn-zone:focus-visible {
+  transform: translateY(-4px) scale(1.03);
+  filter: drop-shadow(0 12px 22px rgb(2 6 18 / 72%)) drop-shadow(0 0 18px rgb(126 249 255 / 72%));
+}
+
+.amm-btn-zone:active {
+  transform: translateY(4px) scale(0.965);
+  filter: drop-shadow(0 4px 10px rgb(2 6 18 / 80%)) drop-shadow(0 0 22px rgb(126 249 255 / 92%));
+}
+
+.amm-btn-zone:hover .amm-btn-zone__surface,
+.amm-btn-zone:focus-visible .amm-btn-zone__surface {
+  fill: rgb(126 249 255 / 14%);
+  stroke: var(--amm-cyan);
+  stroke-width: 4;
+}
+
+.amm-btn-zone--forge:hover .amm-btn-zone__surface,
+.amm-btn-zone--forge:focus-visible .amm-btn-zone__surface {
+  fill: rgb(255 198 107 / 14%);
+  stroke: var(--amm-gold);
+}
+
+.amm-btn-zone--forge:hover,
+.amm-btn-zone--forge:focus-visible {
+  filter: drop-shadow(0 12px 22px rgb(2 6 18 / 72%)) drop-shadow(0 0 18px rgb(255 198 107 / 78%));
+}
+
+.amm-btn-zone--logic:hover .amm-btn-zone__surface,
+.amm-btn-zone--logic:focus-visible .amm-btn-zone__surface {
+  fill: rgb(100 220 169 / 14%);
+  stroke: #64dca9;
+}
+
+.amm-btn-zone--logic:hover,
+.amm-btn-zone--logic:focus-visible {
+  filter: drop-shadow(0 12px 22px rgb(2 6 18 / 72%)) drop-shadow(0 0 18px rgb(100 220 169 / 76%));
+}
+
+.amm-btn-zone--gallery:hover .amm-btn-zone__surface,
+.amm-btn-zone--gallery:focus-visible .amm-btn-zone__surface {
+  fill: rgb(192 132 252 / 14%);
+  stroke: #c084fc;
+}
+
+.amm-btn-zone--gallery:hover,
+.amm-btn-zone--gallery:focus-visible {
+  filter: drop-shadow(0 12px 22px rgb(2 6 18 / 72%)) drop-shadow(0 0 18px rgb(192 132 252 / 78%));
+}
+
+.amm-btn-zone--play:hover,
+.amm-btn-zone--play:focus-visible {
+  filter: drop-shadow(0 16px 28px rgb(2 6 18 / 76%)) drop-shadow(0 0 26px rgb(126 249 255 / 88%));
+}
+
+.amm-btn-zone:active .amm-btn-zone__surface {
+  fill: rgb(168 85 247 / 24%);
+  stroke: #fff;
+}
+
+.amm-btn-zone[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.45;
+  transform: none;
+  filter: none;
+}
+
+.amm-btn-zone[aria-disabled="true"]:hover .amm-btn-zone__surface {
+  fill: transparent;
+  stroke: transparent;
+}
+
+.amm-btn-ripple {
+  fill: none;
+  stroke-width: 6;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ammBtnRipple 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.amm-play-outline {
+  fill: rgb(126 249 255 / 5%);
+  stroke: var(--amm-cyan);
+  stroke-width: 2.5;
+  opacity: 0.64;
+  transition: fill 0.18s ease, stroke 0.18s ease, opacity 0.18s ease;
+}
+
+.amm-btn-zone:hover .amm-play-outline,
+.amm-btn-zone:focus-visible .amm-play-outline {
+  fill: rgb(126 249 255 / 18%);
+  stroke: #fff;
+  opacity: 0.96;
+}
+
+.amm-toast {
+  position: absolute;
+  bottom: 11%;
+  left: 50%;
+  z-index: 6;
+  padding: 8px 18px;
+  border: 1px solid var(--amm-cyan);
+  border-radius: 14px;
+  background: rgb(11 21 44 / 92%);
+  color: #f1f5f9;
+  font-size: 0.8rem;
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%) translateY(12px);
+  box-shadow: 0 10px 26px rgb(0 0 0 / 50%);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.amm-toast--show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.amm-turntable-ring {
+  fill: none;
+  stroke: rgb(126 249 255 / 34%);
+  stroke-width: 3;
+  stroke-dasharray: 22 14;
+  pointer-events: none;
+  transition: stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.2s ease;
+}
+
+.amm-turntable-ring--active {
+  stroke: rgb(126 249 255 / 92%);
+  stroke-width: 5;
+  filter: drop-shadow(0 0 14px rgb(126 249 255 / 80%));
+}
+
+.amm-turntable-ring-inner {
+  fill: rgb(126 249 255 / 6%);
+  stroke: rgb(168 85 247 / 42%);
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.amm-turntable-hitbox {
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+
+.amm-turntable-hitbox:focus-visible {
+  stroke: rgb(126 249 255 / 72%);
+  stroke-width: 3;
+  stroke-dasharray: 12 10;
+}
+
+.amm-turntable-hitbox--dragging {
+  cursor: grabbing;
+}
+
+.amm-rotate-badge {
+  position: absolute;
+  bottom: 8.8%;
+  left: 50%;
+  z-index: 5;
+  padding: 4px 12px;
+  border: 1px solid rgb(126 249 255 / 38%);
+  border-radius: 999px;
+  background: rgb(8 16 36 / 70%);
+  color: rgb(176 249 255 / 90%);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  pointer-events: none;
+  backdrop-filter: blur(6px);
+  transform: translateX(-50%);
+  opacity: 0.82;
+  transition: opacity 0.2s ease, border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+}
+
+.amm-rotate-badge--active {
+  opacity: 1;
+  border-color: var(--amm-cyan);
+  background: rgb(11 26 54 / 92%);
+  color: #fff;
+  box-shadow: 0 0 18px rgb(126 249 255 / 45%);
+  transform: translateX(-50%) scale(1.06);
+}
+
+.amm-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+  width: min(100%, 480px);
+  text-align: center;
+  z-index: 4;
+}
+
+.amm-achievements-line {
+  width: 100%;
+  margin: 0;
+  color: var(--amm-gold);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.amm-status-line {
+  margin: 0;
+  color: var(--amm-cyan-soft);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.amm-signature {
+  color: rgb(255 255 255 / 78%);
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.amm-signature span {
+  color: var(--amm-gold);
+}
+
+@keyframes ammFloatTitle {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes ammCharBreath {
+  0%, 100% { transform: scale(1, 1) translateY(0px); }
+  50% { transform: scale(1.012, 1.018) translateY(-4px); }
+}
+
+@keyframes ammShadowBreath {
+  0%, 100% { transform: scale(1, 1); opacity: 0.56; }
+  50% { transform: scale(0.95, 0.92); opacity: 0.42; }
+}
+
+@keyframes ammBackflipArcLeft {
+  0% { transform: translate(0px, 0px) scale(1, 1); }
+  12% { transform: translate(-18px, 32px) scale(1.07, 0.85); }
+  24% { transform: translate(8px, -165px) scale(0.92, 1.09); }
+  44% { transform: translate(38px, -410px) scale(0.84, 0.84); }
+  58% { transform: translate(52px, -370px) scale(0.83, 0.83); }
+  74% { transform: translate(26px, -125px) scale(0.94, 1.06); }
+  84% { transform: translate(0px, 28px) scale(1.08, 0.85); }
+  93% { transform: translate(0px, -8px) scale(0.98, 1.02); }
+  100% { transform: translate(0px, 0px) scale(1, 1); }
+}
+
+@keyframes ammBackflipArcRight {
+  0% { transform: translate(0px, 0px) scale(1, 1); }
+  12% { transform: translate(18px, 32px) scale(1.07, 0.85); }
+  24% { transform: translate(-8px, -165px) scale(0.92, 1.09); }
+  44% { transform: translate(-38px, -410px) scale(0.84, 0.84); }
+  58% { transform: translate(-52px, -370px) scale(0.83, 0.83); }
+  74% { transform: translate(-26px, -125px) scale(0.94, 1.06); }
+  84% { transform: translate(0px, 28px) scale(1.08, 0.85); }
+  93% { transform: translate(0px, -8px) scale(0.98, 1.02); }
+  100% { transform: translate(0px, 0px) scale(1, 1); }
+}
+
+@keyframes ammBackflipSpinLeft {
+  0%, 10% { transform: rotate(0deg); }
+  15% { transform: rotate(-10deg); }
+  24% { transform: rotate(28deg); }
+  36% { transform: rotate(102deg); }
+  49% { transform: rotate(188deg); }
+  62% { transform: rotate(268deg); }
+  75% { transform: rotate(336deg); }
+  83%, 100% { transform: rotate(360deg); }
+}
+
+@keyframes ammBackflipSpinRight {
+  0%, 10% { transform: rotate(0deg); }
+  15% { transform: rotate(10deg); }
+  24% { transform: rotate(-28deg); }
+  36% { transform: rotate(-102deg); }
+  49% { transform: rotate(-188deg); }
+  62% { transform: rotate(-268deg); }
+  75% { transform: rotate(-336deg); }
+  83%, 100% { transform: rotate(-360deg); }
+}
+
+@keyframes ammEchoFade1 {
+  0%, 14% { opacity: 0; }
+  24%, 72% { opacity: 0.34; }
+  88%, 100% { opacity: 0; }
+}
+
+@keyframes ammEchoFade2 {
+  0%, 18% { opacity: 0; }
+  30%, 70% { opacity: 0.22; }
+  86%, 100% { opacity: 0; }
+}
+
+@keyframes ammEchoFade3 {
+  0%, 22% { opacity: 0; }
+  36%, 68% { opacity: 0.13; }
+  84%, 100% { opacity: 0; }
+}
+
+@keyframes ammLandingShockwave {
+  0%, 80% { transform: scale(0.45, 0.45); opacity: 0; stroke-width: 8; }
+  84% { transform: scale(0.85, 0.85); opacity: 0.9; stroke-width: 6; }
+  100% { transform: scale(1.65, 1.55); opacity: 0; stroke-width: 1.5; }
+}
+
+@keyframes ammShadowJump {
+  0% { transform: scale(1, 1); opacity: 0.56; }
+  12% { transform: scale(1.12, 1.12); opacity: 0.72; }
+  44% { transform: scale(0.38, 0.34); opacity: 0.14; }
+  58% { transform: scale(0.42, 0.38); opacity: 0.16; }
+  84% { transform: scale(1.18, 1.14); opacity: 0.76; }
+  100% { transform: scale(1, 1); opacity: 0.56; }
+}
+
+@keyframes ammEyeBlink {
+  0%, 44%, 49%, 86%, 89%, 92%, 100% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  46%, 47%, 87.5%, 90.5% {
+    transform: scaleY(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes ammEyeLash {
+  0%, 44.5%, 48.5%, 86.5%, 88.5%, 89.5%, 91.5%, 100% {
+    opacity: 0;
+  }
+  46%, 47%, 87.5%, 90.5% {
+    opacity: 0.95;
+  }
+}
+
+@keyframes ammMoteFloat {
+  0% { transform: translateY(18px) translateX(0px); opacity: 0; }
+  20%, 80% { opacity: 0.68; }
+  100% { transform: translateY(-130px) translateX(16px); opacity: 0; }
+}
+
+@keyframes ammDroneMove {
+  0% { transform: translate(0px, 0px) rotate(-1.6deg); }
+  100% { transform: translate(-12px, -11px) rotate(2.4deg); }
+}
+
+@keyframes ammPortalPulse {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.045) rotate(2.8deg); }
+}
+
+@keyframes ammPlayPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.032); }
+}
+
+@keyframes ammBtnRipple {
+  0% { transform: scale(0.5); opacity: 0.95; stroke-width: 8; }
+  100% { transform: scale(3.8); opacity: 0; stroke-width: 1.5; }
+}
+
+@media (max-width: 480px) {
+  .amm-shell {
+    gap: 8px;
+    padding-inline: 8px;
+  }
+
+  .amm-stage {
+    height: min(calc(100svh - 126px), calc(96vw * 16 / 9));
+    border-radius: 18px;
+  }
+
+  .amm-ctrl-btn {
+    min-height: 34px;
+    padding: 5px 10px;
+    font-size: 0.68rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .amm-layer,
+  .amm-anim-title,
+  .amm-anim-char,
+  .amm-char-jump-arc,
+  .amm-char-flip-spin,
+  .amm-backflip-echo,
+  .amm-backflip-echo-arc,
+  .amm-backflip-echo-spin,
+  .amm-landing-shockwave,
+  .amm-anim-char-shadow,
+  .amm-shadow-jump,
+  .amm-eye-blink,
+  .amm-eye-lash,
+  .amm-mote,
+  .amm-anim-drone,
+  .amm-anim-portal,
+  .amm-anim-play,
+  .amm-btn-zone,
+  .amm-toast,
+  .amm-ctrl-btn {
+    animation: none !important;
+    transition: none !important;
+  }
+}

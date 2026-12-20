@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 192" role="img" aria-labelledby="title desc">
+  <title id="title">ADHAM LAB 11 temporary hero concept</title>
+  <desc id="desc">A friendly comic-style young adventurer in a navy hoodie with cyan and purple details. Placeholder design, not a final likeness.</desc>
+  <defs>
+    <linearGradient id="jacket" x2="1" y2="1"><stop stop-color="#31527b"/><stop offset=".55" stop-color="#172d4b"/><stop offset="1" stop-color="#0d1b31"/></linearGradient>
+    <linearGradient id="hood" x2="1" y2="1"><stop stop-color="#a63dd0"/><stop offset="1" stop-color="#55248e"/></linearGradient>
+    <linearGradient id="pants" x2="0" y2="1"><stop stop-color="#263c5c"/><stop offset="1" stop-color="#101b2d"/></linearGradient>
+  </defs>
+  <g stroke="#091323" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- backpack and straps -->
+    <path d="M31 73Q22 73 21 86L24 116Q26 123 35 119L42 87Z" fill="#20294b"/>
+    <path d="M37 68Q26 72 26 88L34 109M91 68Q102 72 102 88L94 109" fill="none" stroke="#8d45db" stroke-width="6"/>
+    <!-- legs -->
+    <path d="M43 127L42 158L36 175Q35 181 43 182L59 180L64 155L69 180L87 182Q94 180 91 174L84 157L83 126Z" fill="url(#pants)"/>
+    <path d="M43 153L60 156M68 155L85 152" fill="none" stroke="#526b8f" stroke-width="3"/>
+    <!-- sneakers -->
+    <path d="M37 168Q31 171 29 180L28 185Q43 190 61 184L60 178L51 169Z" fill="#edf4ff"/>
+    <path d="M68 178L76 169L87 170Q95 174 98 183L98 187Q81 191 64 184Z" fill="#edf4ff"/>
+    <path d="M33 181L59 180M69 181L94 181" fill="none" stroke="#19d7f5" stroke-width="4"/>
+    <path d="M43 174L52 179M79 174L87 179" fill="none" stroke="#a33dde" stroke-width="3"/>
+    <!-- hoodie body -->
+    <path d="M43 67Q32 70 29 82L24 120Q23 130 34 132L39 128L40 147Q63 155 88 147L88 128L96 132Q105 129 102 118L97 82Q94 70 83 67L72 73L54 73Z" fill="url(#jacket)"/>
+    <!-- hood -->
+    <path d="M43 69Q43 54 64 52Q85 54 85 69L76 82L52 82Z" fill="url(#hood)"/>
+    <path d="M51 70Q64 62 77 70L72 82H56Z" fill="#17243a"/>
+    <!-- sleeves and gloves -->
+    <path d="M31 80L22 108Q19 117 28 120L37 112L42 88M96 80L106 108Q109 117 100 120L91 112L86 88" fill="url(#jacket)"/>
+    <path d="M23 108L35 112M93 112L105 108" fill="none" stroke="#21d9f3" stroke-width="4"/>
+    <path d="M25 117Q20 121 24 128L31 131Q38 127 36 120M101 117Q106 121 102 128L95 131Q88 127 90 120" fill="#222c46"/>
+    <!-- collar and chest details -->
+    <path d="M52 75L64 88L76 75L80 116H48Z" fill="#101d32"/>
+    <path d="M64 89V137" fill="none" stroke="#7389a6" stroke-width="2"/>
+    <path d="M47 99H57M71 99H81" fill="none" stroke="#10d8f2" stroke-width="4"/>
+    <path d="M42 123Q64 130 86 123" fill="none" stroke="#8e43d4" stroke-width="4"/>
+    <!-- neck and head -->
+    <path d="M56 59V72Q64 79 72 72V58Z" fill="#d99472"/>
+    <path d="M42 32Q43 14 64 13Q85 15 86 35L82 56Q78 68 64 69Q49 68 45 55Z" fill="#f2b08e"/>
+    <!-- ears -->
+    <path d="M44 39Q35 34 38 47Q40 53 46 50M84 39Q93 34 90 47Q88 53 82 50" fill="#e9a080"/>
+    <!-- hair -->
+    <path d="M42 39Q35 24 44 14Q47 4 60 9Q72 1 81 11Q93 17 86 37L80 31L76 22L68 29L62 21L53 30L47 27Z" fill="#171820"/>
+    <path d="M49 15Q57 8 64 15M68 13Q76 8 81 16" fill="none" stroke="#45404a" stroke-width="3"/>
+    <!-- face -->
+    <path d="M52 42Q57 39 61 42M68 42Q73 39 77 42" fill="none" stroke="#36252a" stroke-width="2.5"/>
+    <ellipse cx="57" cy="47" rx="2.2" ry="3.5" fill="#182137" stroke="none"/>
+    <ellipse cx="72" cy="47" rx="2.2" ry="3.5" fill="#182137" stroke="none"/>
+    <path d="M62 49L60 55L65 56M58 60Q64 65 71 60" fill="none" stroke="#9b4f51" stroke-width="2"/>
+    <path d="M41 92L36 111M87 91L92 111" fill="none" stroke="#617999" stroke-width="2"/>
+  </g>
+  <circle cx="81" cy="101" r="5" fill="#27e5fb" stroke="#091323" stroke-width="2"/>
+</svg>

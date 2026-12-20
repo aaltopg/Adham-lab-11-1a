@@ -1,0 +1,593 @@
+/* Shared styles for the 6 ADHAM LAB 11 Invention Gallery extensions */
+
+.gx-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  color: #f8fafc;
+}
+
+.gx-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.gx-head h2 {
+  margin: 0;
+  font-size: 1.28rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.gx-head p {
+  margin: 2px 0 0;
+  font-size: 0.84rem;
+  color: #b7c8ee;
+}
+
+.gx-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.8rem;
+  color: #b7c8ee;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sub-navigation strip inside Invention Gallery */
+.gx-nav-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.gx-nav-btn {
+  min-height: 40px;
+  padding: 7px 14px;
+  border: 1px solid rgb(126 249 255 / 26%);
+  border-radius: 10px;
+  background: #111b36;
+  color: #d7e6fb;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.gx-nav-btn:hover,
+.gx-nav-btn:focus-visible {
+  border-color: #7ef9ff;
+  color: #ffffff;
+  outline: 2px solid #7ef9ff;
+  outline-offset: 2px;
+}
+
+.gx-nav-btn[aria-pressed="true"] {
+  border-color: #facc15;
+  background: #1f3360;
+  color: #fef08a;
+}
+
+/* === Inventor Passport === */
+.gx-passport-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+@media (min-width: 820px) {
+  .gx-passport-grid {
+    grid-template-columns: 330px minmax(0, 1fr);
+  }
+}
+
+.gx-passport-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 18px;
+  border-radius: 16px;
+  border: 1px solid rgb(250 204 21 / 48%);
+  background: linear-gradient(160deg, #1b2854 0%, #0e1633 100%);
+  text-align: center;
+  box-shadow: 0 18px 40px rgb(0 0 0 / 42%);
+}
+
+.gx-passport-portrait {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #facc15;
+  background: #0b1124;
+}
+
+.gx-passport-code {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #7ef9ff;
+  direction: ltr;
+}
+
+.gx-passport-name {
+  margin: 0;
+  font-size: 1.32rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.gx-passport-rank {
+  margin: 0;
+  font-size: 0.86rem;
+  color: #fde047;
+  font-weight: 700;
+}
+
+.gx-passport-divider {
+  width: 100%;
+  height: 1px;
+  background: rgb(126 249 255 / 22%);
+}
+
+.gx-passport-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+  font-size: 0.76rem;
+  color: #cbd5e1;
+  font-variant-numeric: tabular-nums;
+}
+
+.gx-passport-facts strong {
+  display: block;
+  color: #ffffff;
+  font-size: 1rem;
+}
+
+.gx-stamps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+.gx-stamp {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px dashed rgb(148 163 184 / 36%);
+  background: #0f1730;
+  font-variant-numeric: tabular-nums;
+}
+
+.gx-stamp--unlocked {
+  border-style: solid;
+  border-color: var(--stamp-color, #64dca9);
+  background: #142244;
+}
+
+.gx-stamp__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.74rem;
+  color: #94a3b8;
+}
+
+.gx-stamp--unlocked .gx-stamp__top {
+  color: var(--stamp-color, #64dca9);
+  font-weight: 800;
+}
+
+.gx-stamp strong {
+  font-size: 0.88rem;
+  color: #f8fafc;
+}
+
+.gx-stamp small {
+  font-size: 0.74rem;
+  color: #b7c8ee;
+}
+
+/* === Corkboard Gallery === */
+.gx-corkboard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px;
+  border-radius: 18px;
+  border: 8px solid #6b4226;
+  background:
+    radial-gradient(rgb(120 72 34 / 16%) 1px, transparent 1px),
+    radial-gradient(rgb(85 48 20 / 12%) 1px, transparent 1px),
+    linear-gradient(145deg, #c6915c 0%, #b57c45 55%, #a86f38 100%);
+  background-size: 14px 14px, 22px 22px, 100% 100%;
+  background-position: 0 0, 7px 9px, 0 0;
+  box-shadow: inset 0 4px 20px rgb(0 0 0 / 28%), 0 20px 44px rgb(0 0 0 / 42%);
+  color: #1e293b;
+}
+
+.gx-cork-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.gx-pin-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 12px 14px;
+  border-radius: 4px;
+  background: #f8fafc;
+  color: #0f172a;
+  box-shadow: 0 10px 20px rgb(0 0 0 / 28%);
+  transform: rotate(var(--pin-tilt, 0deg));
+  transition: transform 0.16s ease;
+}
+
+.gx-pin-card:hover {
+  transform: rotate(0deg) translateY(-3px);
+}
+
+.gx-pin-card::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--pin-color, #dc2626);
+  transform: translateX(-50%);
+  box-shadow: 0 2px 5px rgb(0 0 0 / 42%);
+}
+
+.gx-pin-card img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 2px;
+  display: block;
+}
+
+.gx-pin-card--blueprint {
+  background: #1d4ed8;
+  color: #eff6ff;
+}
+
+.gx-pin-card h3 {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 800;
+}
+
+.gx-pin-card p {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  opacity: 0.88;
+}
+
+.gx-pin-btn {
+  align-self: flex-start;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid rgb(15 23 42 / 22%);
+  border-radius: 8px;
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gx-pin-card--blueprint .gx-pin-btn {
+  background: #facc15;
+  color: #0f172a;
+  border-color: transparent;
+}
+
+/* === Find the Robots === */
+.gx-find-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (min-width: 880px) {
+  .gx-find-layout {
+    grid-template-columns: minmax(0, 1fr) 290px;
+  }
+}
+
+.gx-find-board {
+  position: relative;
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgb(126 249 255 / 32%);
+  background: #070d1f;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.gx-find-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.gx-find-target {
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.gx-find-target:hover,
+.gx-find-target:focus-visible {
+  opacity: 1 !important;
+  outline: none;
+}
+
+.gx-find-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid rgb(126 249 255 / 26%);
+  background: #121c3b;
+}
+
+.gx-find-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  font-size: 0.78rem;
+}
+
+.gx-find-item {
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #0b1227;
+  color: #cbd5e1;
+}
+
+.gx-find-item--found {
+  background: #13392e;
+  color: #6ee7b7;
+  text-decoration: line-through;
+}
+
+/* === World Invention Tour === */
+.gx-map-frame {
+  position: relative;
+  width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2px solid rgb(126 249 255 / 32%);
+  background: #0e2442;
+}
+
+.gx-map-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.gx-map-node {
+  cursor: pointer;
+}
+
+.gx-map-node:focus-visible {
+  outline: none;
+}
+
+/* === Robot Builder Workshop === */
+.gx-workshop-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+@media (min-width: 820px) {
+  .gx-workshop-grid {
+    grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+  }
+}
+
+.gx-blueprint-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid rgb(126 249 255 / 38%);
+  background:
+    linear-gradient(rgb(126 249 255 / 8%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(126 249 255 / 8%) 1px, transparent 1px),
+    #0e2f63;
+  background-size: 24px 24px;
+}
+
+.gx-workshop-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid rgb(126 249 255 / 24%);
+  background: #121c3b;
+}
+
+.gx-control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gx-control-group label,
+.gx-control-group span.gx-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #b7c8ee;
+}
+
+.gx-input {
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgb(126 249 255 / 32%);
+  background: #0b1227;
+  color: #f8fafc;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.gx-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.gx-opt-btn {
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  border: 1px solid rgb(148 163 184 / 30%);
+  background: #0b1227;
+  color: #cbd5e1;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gx-opt-btn[aria-pressed="true"] {
+  border-color: #7ef9ff;
+  background: #1d3566;
+  color: #ffffff;
+}
+
+.gx-swatch {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+
+.gx-swatch[aria-pressed="true"] {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px #facc15;
+}
+
+/* === Robotics Championship === */
+.gx-champ-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.gx-champ-step {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgb(148 163 184 / 24%);
+  background: #0f1730;
+  font-size: 0.78rem;
+  color: #94a3b8;
+  text-align: center;
+}
+
+.gx-champ-step--active {
+  border-color: #facc15;
+  color: #fef08a;
+  background: #1b2854;
+  font-weight: 800;
+}
+
+.gx-champ-step--done {
+  border-color: #34d399;
+  color: #6ee7b7;
+  background: #113028;
+}
+
+.gx-champ-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px solid rgb(126 249 255 / 26%);
+  background: #121c3b;
+  text-align: center;
+}
+
+.gx-pattern-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.gx-pattern-tile {
+  display: grid;
+  place-items: center;
+  min-width: 60px;
+  height: 60px;
+  padding: 8px;
+  border-radius: 12px;
+  border: 1px solid rgb(126 249 255 / 32%);
+  background: #0b1227;
+  font-size: 1.5rem;
+  color: #f8fafc;
+}
+
+.gx-pattern-btn {
+  display: grid;
+  place-items: center;
+  min-width: 72px;
+  height: 62px;
+  border-radius: 12px;
+  border: 1px solid rgb(126 249 255 / 42%);
+  background: #192b59;
+  color: #ffffff;
+  font-size: 1.6rem;
+  cursor: pointer;
+}
+
+.gx-pattern-btn:hover {
+  border-color: #facc15;
+  background: #233a75;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gx-pin-card,
+  .gx-find-target {
+    transition: none !important;
+    transform: none !important;
+  }
+}

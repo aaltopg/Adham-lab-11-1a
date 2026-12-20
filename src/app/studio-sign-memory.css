@@ -1,0 +1,5 @@
+.studio-sign-progress{display:flex;gap:6px;margin:12px 0}
+.studio-sign-progress span{height:7px;flex:1;border-radius:8px;background:#344866}
+.studio-sign-progress .active{background:#42c7d8}
+.studio-sign-game .studio-sign-lights span{font-size:.8rem;padding:5px 9px;color:#101728;border-radius:8px;font-weight:700;border:1px solid #8293ae}
+.studio-color-dot{display:inline-block;width:14px;height:14px;border:1px solid #8293ae;border-radius:50%;vertical-align:middle}

@@ -1,0 +1,5 @@
+.studio-blocks .studio-block-grid button.filled{box-shadow:inset 0 2px 0 #ffffff66,inset 0 -3px 0 #0004}
+.studio-blocks .studio-block-grid button.filled::after{content:"";display:block;width:35%;aspect-ratio:1;margin:auto;border-radius:50%;background:#ffffff30}
+.studio-blocks .studio-block-grid button:focus-visible{outline:3px solid #f5d85a;outline-offset:1px;z-index:1}
+.studio-blocks .studio-block-grid button{touch-action:manipulation}
+.studio-block-count{color:#b8cae4;font-size:.9rem}

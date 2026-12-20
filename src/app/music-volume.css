@@ -1,0 +1,37 @@
+.music-volume {
+  position: relative;
+  color: #dffaff;
+  font-size: 13px;
+}
+.music-volume summary {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 11px;
+  border: 1px solid #5369a8;
+  border-radius: 10px;
+  background: #10172f;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.music-volume summary::-webkit-details-marker { display: none; }
+.music-volume label {
+  display: grid;
+  gap: 8px;
+  min-width: 150px;
+  padding: 10px;
+  border: 1px solid #5369a8;
+  border-radius: 10px;
+  background: #10172f;
+}
+.music-volume input { width: 100%; accent-color: #61e7ff; }
+.music-volume-quick{display:flex;gap:5px;justify-content:space-between}
+.music-volume-quick button{min-height:40px;padding:4px 7px;border:1px solid #5369a8;border-radius:8px;background:#172442;color:#dffaff;font:inherit;cursor:pointer}
+.music-volume-quick button[aria-pressed=true]{outline:2px solid #61e7ff}
+.music-volume summary:focus-visible, .music-volume input:focus-visible {
+  outline: 2px solid #8defff;
+  outline-offset: 3px;
+}
+.music-volume-quick button:focus-visible{outline:2px solid #8defff;outline-offset:2px}
+@media(max-width:480px){.music-volume label{min-width:min(260px,80vw)}.music-volume-quick button{flex:1}}
