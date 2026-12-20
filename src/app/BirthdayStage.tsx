@@ -1,20 +1,19 @@
 import { useState } from "react";
 
-const TOTAL_SPARKS = 11;
-const BIRTHDAY_STAGE_IMAGE = "/assets/aistudio/image_8c4bda1f.png";
+const TOTAL_SPARKS = 10;
+const CELEBRATION_STAGE_IMAGE = "/assets/aistudio/image_8c4bda1f.png";
 
-// Carefully placed around the 9:16 composition so the banner, 11 emblem,
-// and both Dad and Adham stay completely unobstructed.
+// Spark positions are spaced across the 9:16 scene without covering its key art.
 const sparkPositions = [
   [50, 11], [14, 14], [86, 15],
   [11, 41], [22, 48], [76, 48], [89, 41],
-  [12, 66], [86, 66], [24, 82], [78, 81],
+  [12, 66], [86, 66], [24, 82],
 ] as const;
 
 function loadCollected(): Set<number> {
   if (typeof window === "undefined") return new Set();
   try {
-    const stored: unknown = JSON.parse(localStorage.getItem("adham-birthday-11-sparks") ?? "[]");
+    const stored: unknown = JSON.parse(localStorage.getItem("lab-celebration-sparks") ?? "[]");
     return new Set(
       Array.isArray(stored)
         ? stored.filter((value): value is number => Number.isInteger(value) && value >= 0 && value < TOTAL_SPARKS)
@@ -37,7 +36,7 @@ export default function BirthdayStage({ onBack }: { onBack: () => void }) {
     const next = new Set(collected).add(index);
     setCollected(next);
     try {
-      localStorage.setItem("adham-birthday-11-sparks", JSON.stringify([...next].sort((a, b) => a - b)));
+      localStorage.setItem("lab-celebration-sparks", JSON.stringify([...next].sort((a, b) => a - b)));
     } catch {
       /* Progress is still playable when storage is unavailable. */
     }
@@ -47,7 +46,7 @@ export default function BirthdayStage({ onBack }: { onBack: () => void }) {
     setCollected(new Set());
     setStarted(true);
     try {
-      localStorage.removeItem("adham-birthday-11-sparks");
+      localStorage.removeItem("lab-celebration-sparks");
     } catch {
       /* Reset remains available without storage. */
     }
@@ -60,9 +59,9 @@ export default function BirthdayStage({ onBack }: { onBack: () => void }) {
           ← العودة للمعمل
         </button>
         <div>
-          <span className="eyebrow">ADHAM LAB 11 · SPECIAL STAGE</span>
-          <h1 id="birthday-stage-title">مهمة عيد الميلاد: اجمع شرارات 11</h1>
-          <p>اضغط على الشرارات المضيئة الـ 11 في كل أركان المعمل لتفتح مفاجأة أدهم.</p>
+          <span className="eyebrow">SPECIAL STAGE</span>
+          <h1 id="birthday-stage-title">مهمة الاحتفال: اجمع الشرارات</h1>
+          <p>اضغط على الشرارات المضيئة في أركان المعمل لفتح مفاجأة.</p>
         </div>
         <div className="birthday-stage__score" role="status" aria-live="polite">
           <strong dir="ltr">{collected.size} / {TOTAL_SPARKS}</strong>
@@ -72,18 +71,18 @@ export default function BirthdayStage({ onBack }: { onBack: () => void }) {
 
       <div
         className={`birthday-stage__scene${complete ? " is-complete" : ""}`}
-        aria-label="مشهد معمل أدهم في عيد ميلاده الحادي عشر بنسبة 9 إلى 16"
+        aria-label="مشهد احتفالي في المعمل بنسبة 9 إلى 16"
       >
         {imageFailed ? (
-          <div className="birthday-stage__bg-fallback" role="img" aria-label="ADHAM LAB 11 Birthday Stage">
-            <span>ADHAM LAB 11</span>
-            <small>Happy 11th Birthday, Adham</small>
+          <div className="birthday-stage__bg-fallback" role="img" aria-label="Special Celebration Stage">
+            <span>LAB STAGE</span>
+            <small>A new adventure starts here</small>
           </div>
         ) : (
           <img
             className="birthday-stage__bg"
-            src={BIRTHDAY_STAGE_IMAGE}
-            alt="ADHAM LAB 11 — Happy 11th Birthday Stage"
+            src={CELEBRATION_STAGE_IMAGE}
+            alt="Special celebration scene in a futuristic lab"
             referrerPolicy="no-referrer"
             onError={() => setImageFailed(true)}
           />
@@ -107,9 +106,9 @@ export default function BirthdayStage({ onBack }: { onBack: () => void }) {
 
         {complete && (
           <div className="birthday-stage__celebration" role="status">
-            <span aria-hidden="true">✦ 11 ✦</span>
-            <h2>فتحت مفاجأة عيد الميلاد!</h2>
-            <p>كل سنة وإنت طيب يا أدهم. مغامرتك الجاية بدأت من هنا.</p>
+            <span aria-hidden="true">✦</span>
+            <h2>اكتمل التحدي!</h2>
+            <p>مغامرة جديدة بدأت من هنا.</p>
           </div>
         )}
 

@@ -262,13 +262,13 @@ export default function InventionGalleryStage(props: Props) {
       group: "creative" as const,
       image: STAGE_ART.birthday,
       isCar: false,
-      title: isAr ? "عيد ميلاد أدهم 11" : "Happy 11th Birthday",
+      title: isAr ? "مرحلة الاحتفال" : "Celebration Stage",
       kicker: isAr ? "المرحلة الخاصة" : "Special Event Stage",
-      metric: `${stats.birthdaySparks}/11`,
-      unlocked: stats.birthdaySparks === 11,
-      statusLabel: stats.birthdaySparks === 11 ? (isAr ? "مكتمل" : "CLEARED") : stats.birthdaySparks > 0 ? (isAr ? "قيد التقدم" : "ACTIVE") : (isAr ? "خاص" : "EVENT"),
-      desc: isAr ? "اجمع 11 شرارة مضيئة لفتح مفاجأة عيد الميلاد." : "Collect all 11 glowing sparks to unlock the birthday surprise.",
-      cta: isAr ? "افتح مرحلة العيد" : "Open Birthday Stage",
+      metric: `${stats.birthdaySparks}/10`,
+      unlocked: stats.birthdaySparks === 10,
+      statusLabel: stats.birthdaySparks === 10 ? (isAr ? "مكتمل" : "CLEARED") : stats.birthdaySparks > 0 ? (isAr ? "قيد التقدم" : "ACTIVE") : (isAr ? "خاص" : "EVENT"),
+      desc: isAr ? "اجمع الشرارات المضيئة لفتح مفاجأة." : "Collect the glowing sparks to unlock a surprise.",
+      cta: isAr ? "افتح المرحلة الخاصة" : "Open Special Stage",
       action: props.onBirthday,
     },
   ];
@@ -279,15 +279,15 @@ export default function InventionGalleryStage(props: Props) {
   const sheets: Array<SheetPreview & { desc: string }> = [
     {
       src: STAGE_ART.characterSheet,
-      title: isAr ? "المرجع الرسمي لشخصية أدهم" : "Master Character Reference Sheet",
-      alt: isAr ? "ورقة مرجع شخصية أدهم المعتمدة" : "Approved Adham Master Character Reference Sheet",
-      desc: isAr ? "الهوية البصرية المعتمدة والألوان والتعبيرات والحركات الأساسية." : "Canonical palette, expressions, outfits, and animation key poses.",
+      title: isAr ? "ورقة تصميم الشخصية" : "Character Design Sheet",
+      alt: isAr ? "ورقة تصميم لشخصية خيالية" : "Character design sheet",
+      desc: isAr ? "الألوان والأزياء والحركات الأساسية." : "Character palette, outfits, and animation key poses.",
     },
     {
       src: STAGE_ART.conceptBoard,
-      title: isAr ? "لوحة مراحل معمل أدهم 11" : "Nine-Screen Lab Concept Board",
-      alt: isAr ? "لوحة المراحل الثمانية للعبة ADHAM LAB 11" : "ADHAM LAB 11 concept board showing all stages",
-      desc: isAr ? "المهمات السرية، مصنع الألوان، القائمة الرئيسية، الجراج، الخزنة البصرية، عيد الميلاد، المعرض، نواة المنطق." : "Secret Missions, Color Forge, Main Hub, Creator's Garage, Visual Vault, Birthday 11, Invention Gallery, and Logic Core.",
+      title: isAr ? "لوحة تصميم المراحل" : "Nine-Screen Game Design Board",
+      alt: isAr ? "لوحة تصميم لمراحل اللعبة" : "Game stage design board",
+      desc: isAr ? "استعراض بصري لمراحل اللعبة والأنشطة." : "Visual overview of the game stages and activities.",
     },
   ];
 
@@ -721,8 +721,8 @@ export default function InventionGalleryStage(props: Props) {
               <strong>{stats.logicCleared}/{stats.logicTotal}</strong>
             </div>
             <div className="gallery-stat">
-              <small>{isAr ? "شرارات العيد" : "Birthday Sparks"}</small>
-              <strong>{stats.birthdaySparks}/11</strong>
+              <small>{isAr ? "شرارات الاحتفال" : "Celebration Sparks"}</small>
+              <strong>{stats.birthdaySparks}/10</strong>
             </div>
           </div>
 
@@ -733,8 +733,8 @@ export default function InventionGalleryStage(props: Props) {
             <button type="button" className="gallery-btn" onClick={() => openGalleryTab("archive")}>
               {isAr ? "لوحات التصميم المعتمدة" : "Design Sheets"}
             </button>
-            <button type="button" className="gallery-btn gallery-btn--cta" style={{ width: "auto" }} onClick={dispatchAction("BIRTHDAY 11", props.onBirthday)}>
-              {isAr ? "احتفال عيد الميلاد 11 ↗" : "Birthday 11 ↗"}
+            <button type="button" className="gallery-btn gallery-btn--cta" style={{ width: "auto" }} onClick={dispatchAction(isAr ? "الاحتفال" : "CELEBRATION", props.onBirthday)}>
+              {isAr ? "افتح المرحلة الخاصة ↗" : "Open Special Stage ↗"}
             </button>
           </div>
         </div>

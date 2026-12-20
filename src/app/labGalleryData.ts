@@ -109,7 +109,7 @@ export function readExtendedGalleryStats(): ExtendedGalleryStats {
 
   if (typeof window !== "undefined") {
     try {
-      const sparks: unknown = JSON.parse(localStorage.getItem("adham-birthday-11-sparks") ?? "[]");
+      const sparks: unknown = JSON.parse(localStorage.getItem("lab-celebration-sparks") ?? "[]");
       if (Array.isArray(sparks)) birthdaySparks = new Set(sparks).size;
 
       const brands: unknown = JSON.parse(localStorage.getItem("adham-garage-known-brands") ?? "[]");
@@ -226,10 +226,10 @@ export function readExtendedGalleryStats(): ExtendedGalleryStats {
     },
     {
       id: "birthday",
-      titleAr: "شرارات عيد الميلاد 11",
-      titleEn: "Creator Level 11",
-      metric: `${birthdaySparks}/11`,
-      unlocked: birthdaySparks === 11,
+      titleAr: "شرارات الاحتفال",
+      titleEn: "Celebration Sparks",
+      metric: `${birthdaySparks}/10`,
+      unlocked: birthdaySparks === 10,
       color: "#f472b6",
     },
   ];

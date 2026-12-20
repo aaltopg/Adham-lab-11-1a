@@ -15,13 +15,13 @@ describe("AdhamHeroCanvas", () => {
 
   it("uses stable, mode-specific asset URLs when artwork exists", () => {
     expect(ADHAM_HERO_ASSETS).toEqual({
-      explorer: "/assets/adham-explorer.png",
-      inventor: "/assets/adham-inventor.png",
-      champion: "/assets/adham-champion.png",
+      explorer: "/assets/explorer.png",
+      inventor: "/assets/inventor.png",
+      champion: "/assets/champion.png",
     });
     const markup = renderToStaticMarkup(<AdhamHeroCanvas mode="explorer" expression="excited" assetAvailable />);
-    expect(markup).toContain('src="/assets/adham-explorer.png"');
-    expect(markup).toContain('alt="أدهم — المستكشف — متحمس"');
+    expect(markup).toContain('src="/assets/explorer.png"');
+    expect(markup).toContain('alt="الشخصية — المستكشف — متحمس"');
   });
 
   it.each(Object.entries(ADHAM_HERO_ASSETS))("ships the %s character asset", (_mode, url) => {

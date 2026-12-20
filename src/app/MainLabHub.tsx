@@ -17,14 +17,14 @@ const copy: Record<Language, HubCopy> = {
   ar: {
     profileRole: "المستكشف والمخترع", profileName: "أدهم · 11", level: "المستوى 11", title: "أهلاً يا أدهم",
     subtitle: "معملك جاهز. اختار بوابتك وابدأ تصنع مغامرتك.", play: "ابدأ المغامرة", resume: "كمّل المغامرة", sound: "♪ صوت", mute: "♪ صامت", fullscreen: "⛶ ملء", exitFullscreen: "↙ خروج",
-    visualVault: "الخزنة البصرية", colorForge: "مصنع الألوان", logicCore: "نواة المنطق", gallery: "المعرض", missions: "المهمات السرية", birthday: "عيد ميلاد 11", comingSoon: "قريبًا", open: "فتح",
-    home: "المعمل", lab: "المهمات", inventory: "الجراج", store: "عيد ميلاد", achievements: "الإنجازات", robot: "جاهز يا أدهم؟", settings: "الإعدادات", saved: "إنجازاتك المحفوظة", openChapters: "فصول المغامرة", chapters: "الفصول", close: "إغلاق", chapterPrefix: "الفصل",
+    visualVault: "الخزنة البصرية", colorForge: "مصنع الألوان", logicCore: "نواة المنطق", gallery: "المعرض", missions: "المهمات السرية", birthday: "المرحلة الخاصة", comingSoon: "قريبًا", open: "فتح",
+    home: "المعمل", lab: "المهمات", inventory: "الجراج", store: "الاحتفال", achievements: "الإنجازات", robot: "جاهز يا أدهم؟", settings: "الإعدادات", saved: "إنجازاتك المحفوظة", openChapters: "فصول المغامرة", chapters: "الفصول", close: "إغلاق", chapterPrefix: "الفصل",
   },
   en: {
     profileRole: "EXPLORER · INVENTOR", profileName: "ADHAM · 11", level: "LEVEL 11", title: "WELCOME, ADHAM",
     subtitle: "Your lab is ready. Choose a portal and create your next adventure.", play: "PLAY", resume: "RESUME", sound: "♪ SOUND", mute: "♪ MUTED", fullscreen: "⛶ FULLSCREEN", exitFullscreen: "↙ EXIT",
-    visualVault: "VISUAL VAULT", colorForge: "COLOR FORGE", logicCore: "LOGIC CORE", gallery: "GALLERY", missions: "SECRET MISSIONS", birthday: "BIRTHDAY 11", comingSoon: "COMING SOON", open: "OPEN",
-    home: "HOME", lab: "LAB", inventory: "INVENTORY", store: "BIRTHDAY", achievements: "ACHIEVEMENTS", robot: "READY, ADHAM?", settings: "SETTINGS", saved: "SAVED ACHIEVEMENTS", openChapters: "ADVENTURE CHAPTERS", chapters: "CHAPTERS", close: "CLOSE", chapterPrefix: "CHAPTER",
+    visualVault: "VISUAL VAULT", colorForge: "COLOR FORGE", logicCore: "LOGIC CORE", gallery: "GALLERY", missions: "SECRET MISSIONS", birthday: "SPECIAL STAGE", comingSoon: "COMING SOON", open: "OPEN",
+    home: "HOME", lab: "LAB", inventory: "INVENTORY", store: "CELEBRATION", achievements: "ACHIEVEMENTS", robot: "READY, ADHAM?", settings: "SETTINGS", saved: "SAVED ACHIEVEMENTS", openChapters: "ADVENTURE CHAPTERS", chapters: "CHAPTERS", close: "CLOSE", chapterPrefix: "CHAPTER",
   },
 };
 
