@@ -11,9 +11,11 @@ import LightWorkshopComicStage from "./LightWorkshopComicStage";
 import MarioBoardGame from "./MarioBoardGame";
 import LostRobotComicStage from "./LostRobotComicStage";
 import RobotiBoardGame from "./RobotiBoardGame";
+import EnchantedForestComicStage from "./EnchantedForestComicStage";
+import EnchantedForestBoardGame from "./EnchantedForestBoardGame";
 import { clearPortalProgress, loadPortalProgress, savePortalProgress } from "./portalProgress";
 
-const STORY_DEFAULT_VOICES: readonly NarratorVoice[] = ["Puck", "Fenrir", "Kore", "Puck", "Puck"];
+const STORY_DEFAULT_VOICES: readonly NarratorVoice[] = ["Puck", "Fenrir", "Kore", "Puck", "Puck", "Puck"];
 const VOICE_OPTIONS: readonly { id: NarratorVoice; label: string }[] = [
   { id: "Puck", label: "صوت دافئ" },
   { id: "Fenrir", label: "صوت مغامر" },
@@ -76,6 +78,17 @@ const portals = [
     ],
     ending: "قرر أدهم وأصدقاؤه التدخل، وشرحوا للروبوت أنه يجب عليه العودة إلى المختبر. بعد بعض المحاولات، نجحوا في إقناع الروبوت بالعودة، وتعلموا أهمية التحكم في التكنولوجيا.",
   },
+  {
+    title: "مغامرة في الغابة السحرية", english: "ENCHANTED FOREST",
+    opening: "في يوم مشمس، قرر أدهم وأصدقاؤه الذهاب لاستكشاف الغابة السحرية التي طالما سمعوا عنها. كانت الأشجار هناك ضخمة، وأوراقها تتلألأ بألوان زاهية.",
+    setup: "بينما كانوا يتجولون، سمعوا صوتًا غريبًا يأتي من خلف شجرة كبيرة. اقتربوا بحذر ليكتشفوا أن هناك طائرًا ملونًا يتحدث! قال لهم الطائر: \"أنا حارس الغابة، وقد فقدت شيئًا مهمًا. أحتاج مساعدتكم لاستعادة جواهر سحرية مسروقة من قبل ساحر شرير.\"",
+    question: "اتفق أدهم وأصدقاؤه على مساعدته، وبدأوا مغامرتهم المثيرة. أي تحدٍ تبدأ به لتتبع آثار الساحر؟",
+    choices: [
+      { label: "عبور النهر المتدفق", reply: "تتبعوا آثار الساحر عبر الغابة، وواجهوا تحدي عبور النهر المتدفق بشجاعة فوق الصخور حتى وصلوا إلى الضفة الأخرى." },
+      { label: "حل ألغاز المخلوقات السحرية", reply: "قرأ أدهم وأصدقاؤه الرموز المضيئة وحلّوا الألغاز التي وضعتها المخلوقات السحرية، ففتح لهم الطريق نحو الكهف." },
+    ],
+    ending: "بعد ساعات من البحث، وجدوا الكهف الذي كان الساحر يختبئ فيه. بفضل شجاعتهم وذكائهم، تمكنوا من استعادة الجواهر وإعادتها إلى الطائر. شكرهم الطائر ومنحهم كل واحد منهم جوهرة سحرية كهدية. وعادوا إلى قريتهم مع ذكريات لا تُنسى.",
+  },
 ] as const;
 
 const glossaries = [
@@ -84,9 +97,10 @@ const glossaries = [
   [{ name: "الروبوت", description: "صديق صغير يحتاج مساعدة لعبور الجسر." }, { name: "أدهم", description: "يسمع لصديقه ويساعده في بناء الجسر." }],
   [{ name: "عربية التيربو", description: "عربية أدهم الخضراء السريعة بلهبين زرق وقدرات سرية." }, { name: "صندوق التطوير السري", description: "يمنحك صاروخ تيربو أو مغناطيس عملات أو درع حماية." }],
   [{ name: "روبوتي", description: "روبوت صغير صممه أدهم لمساعدته في تجاربه العلمية، فهرب إلى المدينة وحاول تنظيم لعبة كرة القدم." }, { name: "أدهم وأصدقاؤه", description: "انطلقوا للبحث عن روبوتي وشرحوا له أهمية العودة إلى المختبر والتحكم في التكنولوجيا." }],
+  [{ name: "الطائر حارس الغابة", description: "طائر ملون يتحدث، فقد الجواهر السحرية التي سرقها ساحر شرير واستعان بأدهم وأصدقائه." }, { name: "أدهم وأصدقاؤه", description: "عبروا النهر المتدفق وحلّوا ألغاز المخلوقات السحرية واستعادوا الجواهر من الكهف." }],
 ] as const;
 
-export type PortalIndex = 0 | 1 | 2 | 3 | 4;
+export type PortalIndex = 0 | 1 | 2 | 3 | 4 | 5;
 
 const extraDetails = [
   "سرّ سوبر دودو: بص على نور الفطر الأزرق وخُد وقتك قبل ما تنط، كل قفزة فوق المنصة فرصة جديدة يا بطل!",
@@ -94,6 +108,7 @@ const extraDetails = [
   "شكر الروبوت أدهم، فسأله أدهم إذا كان محتاج حاجة تانية. قرروا يسيبوا علامات مضيئة للّي هيعدّي الجسر بعدهم.",
   "نصيحة السباق: لو أخدت صندوق التطوير السري أو صاروخ التيربو، عربيتك بتسرع وبتحميك وبتجمع العملات أسهل!",
   "سرّ التتبع: اجمع ٣ إشارات رادار في التحدي اللوحي عشان تفعل نبضة الرادار وتقفز ٤ خطوات مرة واحدة نحو بوابة المختبر!",
+  "سرّ حارس الغابة: اجمع 3 رموز سحرية أو قف على خانة الطائر الحارس لتفعل أجنحة الحارس وتطير 4 خطوات فوق الغابة!",
 ] as const;
 
 const recordingLines = portals.flatMap((portal, index) => [
@@ -139,6 +154,7 @@ export default function PortalScreen({ initial, previewOnly = false, onBack, onE
   const [tigerView, setTigerView] = useState<"stage" | "comic">("stage");
   const [workshopView, setWorkshopView] = useState<"stage" | "comic">("stage");
   const [robotView, setRobotView] = useState<"stage" | "comic" | "board">("stage");
+  const [forestView, setForestView] = useState<"stage" | "comic" | "board">("stage");
   const defaultVoice = selected === null ? "Puck" : (STORY_DEFAULT_VOICES[selected] ?? "Puck");
   const narrator = useNarrator(previewOnly ? undefined : recordingLines, previewOnly, defaultVoice);
   const activePanel = useRef<HTMLDivElement>(null);
@@ -429,6 +445,56 @@ export default function PortalScreen({ initial, previewOnly = false, onBack, onE
     );
   }
 
+  if (selected === 5 && forestView === "board") {
+    return (
+      <EnchantedForestBoardGame
+        previewOnly={previewOnly}
+        onBack={() => setForestView("stage")}
+      />
+    );
+  }
+
+  if (selected === 5 && forestView === "stage") {
+    return (
+      <EnchantedForestComicStage
+        title={portals[5].title}
+        step={step}
+        choice={choice}
+        currentText={currentText}
+        choices={portals[5].choices}
+        tipText={extraDetails[5]}
+        narratorAvailable={narrator.available}
+        narratorEnabled={narrator.enabled}
+        narratorStatus={narrator.status}
+        narratorVoice={narrator.voice}
+        voiceOptions={VOICE_OPTIONS}
+        musicEnabled={musicEnabled}
+        previewOnly={previewOnly}
+        onBackToPortals={backToPortals}
+        onSwitchToComic={() => setForestView("comic")}
+        onToggleMusic={onMusicToggle}
+        onToggleNarrator={() => narrator.toggle(currentText)}
+        onPauseOrResume={narrator.pauseOrResume}
+        onReplay={() => narrator.speak(currentText, true)}
+        onStop={narrator.stop}
+        onSelectVoice={(voice) => {
+          narrator.setVoice(voice);
+          narrator.speak(currentText, true, voice);
+        }}
+        onSpeakTip={() => narrator.speak(extraDetails[5], true)}
+        onJumpToStep={jumpToStep}
+        onPrevious={previous}
+        onNext={next}
+        onChoose={choose}
+        onRestart={reread}
+        onPlayGame={() => {
+          narrator.stop();
+          setForestView("board");
+        }}
+      />
+    );
+  }
+
   return <section className="portal-hall" dir="rtl" aria-label="المهمات السرية">
     <div className="portal-heading">
       <div><span className="eyebrow" dir="ltr">ADHAM LAB 11 · SECRET MISSIONS</span>
@@ -442,6 +508,8 @@ export default function PortalScreen({ initial, previewOnly = false, onBack, onE
         {selected === 2 && <button className="home-tool" onClick={() => setWorkshopView("stage")}>عرض الكوميك التفاعلي</button>}
         {selected === 4 && <button className="home-tool" onClick={() => setRobotView("stage")}>عرض الكوميك المصوّر</button>}
         {selected === 4 && <button className="home-tool" onClick={() => { narrator.stop(); setRobotView("board"); }}>التحدي اللوحي</button>}
+        {selected === 5 && <button className="home-tool" onClick={() => setForestView("stage")}>عرض الكوميك المصوّر</button>}
+        {selected === 5 && <button className="home-tool" onClick={() => { narrator.stop(); setForestView("board"); }}>تحدي الجواهر</button>}
         <button className="home-tool" onClick={portal ? backToPortals : onBack}>← {portal ? "كل البوابات" : "القائمة"}</button>
       </div>
     </div>
@@ -532,7 +600,7 @@ export default function PortalScreen({ initial, previewOnly = false, onBack, onE
               <ComicScene mission={selected!} frame={frame} choice={choice} />
               <p className="comic-caption" style={largeText ? { fontSize: "1.3rem" } : undefined} aria-live={frame === step ? "polite" : undefined}>
                 {frame === 0 && <strong>الراوي · </strong>}
-                {frame === 1 && <strong>{["ماريو والراوي", "النمر والراوي", "الراوي", "كابتن السباق", "جهاز التتبع"][selected!]} · </strong>}
+                {frame === 1 && <strong>{["ماريو والراوي", "النمر والراوي", "الراوي", "كابتن السباق", "جهاز التتبع", "حارس الغابة"][selected!]} · </strong>}
                 {frame === 2 && <strong>اختيارك · </strong>}
                 {frame === 3 && <strong>نتيجة اختيارك: {portal.choices[choice ?? 0].label} · </strong>}
                 {line}
@@ -546,7 +614,7 @@ export default function PortalScreen({ initial, previewOnly = false, onBack, onE
             setDetailOpen(!detailOpen);
             if (!detailOpen) narrator.speak(extraDetails[selected!]);
             else narrator.speak(currentText);
-          }}>{detailOpen ? "إخفاء التفصيلة" : ["🔎 اسمع نصيحة ماريو", "🔎 اكتشف سرّ الهدوء", "🔎 اكتشف أثر المساعدة", "🔎 سرّ صندوق التطوير", "📡 سرّ التتبع"][selected!]}</button>
+          }}>{detailOpen ? "إخفاء التفصيلة" : ["🔎 اسمع نصيحة ماريو", "🔎 اكتشف سرّ الهدوء", "🔎 اكتشف أثر المساعدة", "🔎 سرّ صندوق التطوير", "📡 سرّ التتبع", "سرّ حارس الغابة"][selected!]}</button>
           {detailOpen && <p aria-live="polite">{extraDetails[selected!]}</p>}
         </div>}
         <div className="story-choices comic-actions">
@@ -557,6 +625,7 @@ export default function PortalScreen({ initial, previewOnly = false, onBack, onE
             : step === 4 ? <button className="story-action" onClick={() => {
                 narrator.stop();
                 if (selected === 4) { setRobotView("board"); return; }
+                if (selected === 5) { setForestView("board"); return; }
                 if (!previewOnly) clearPortalProgress();
                 onEnter(selected!, choice ?? 0);
               }}>ابدأ التحدّي ▶</button>
@@ -564,7 +633,7 @@ export default function PortalScreen({ initial, previewOnly = false, onBack, onE
         </div>
         {step === 4 && <section aria-label="تأمل في الحكاية" className="narrator-note">
           <button className="home-tool" aria-expanded={discussion} onClick={() => setDiscussion(!discussion)}>{discussion ? "أخفِ سؤال النقاش" : "سؤال للنقاش مع الأسرة"}</button>
-          {discussion && <p>{["لو قابلت ماريو، إيه أول مكان تحب تستكشفه معاه؟", "إيه اللي يساعدك تهدأ لما تحس بالغضب؟", "مين ممكن تساعده النهارده، وإزاي؟", "تحب تسابق في الطريق السريع ولا الوادي الصخري ولا المدينة؟", "لماذا كان مهمًا أن يتعلم أدهم وأصدقاؤه أهمية التحكم في التكنولوجيا؟"][selected!]}</p>}
+          {discussion && <p>{["لو قابلت ماريو، إيه أول مكان تحب تستكشفه معاه؟", "إيه اللي يساعدك تهدأ لما تحس بالغضب؟", "مين ممكن تساعده النهارده، وإزاي؟", "تحب تسابق في الطريق السريع ولا الوادي الصخري ولا المدينة؟", "لماذا كان مهمًا أن يتعلم أدهم وأصدقاؤه أهمية التحكم في التكنولوجيا؟", "كيف ساعدت الشجاعة والتعاون أدهم وأصدقاءه في استعادة الجواهر؟"][selected!]}</p>}
           <p>إيه اللي حابب تفتكره من الحكاية؟</p>
           {[portal.choices[0].label, portal.choices[1].label].map((label, i) =>
             <button key={label} className="home-tool" aria-pressed={reflection === i} onClick={() => setReflection(i)}>{label}</button>)}

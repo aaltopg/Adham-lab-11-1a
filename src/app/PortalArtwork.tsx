@@ -1,15 +1,15 @@
 import { useId } from "react";
 
-export default function PortalArtwork({ scene }: { scene: 0 | 1 | 2 | 3 | 4 }) {
+export default function PortalArtwork({ scene }: { scene: 0 | 1 | 2 | 3 | 4 | 5 }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  const colors = ["#56f6b2", "#ff9a54", "#ca83ff", "#2dd4bf", "#38bdf8"];
+  const colors = ["#56f6b2", "#ff9a54", "#ca83ff", "#2dd4bf", "#38bdf8", "#10b981"];
   const color = colors[scene];
   const ref = (name: string) => `url(#${id}-${name})`;
   return <svg className="portal-art" viewBox="0 0 220 270" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient id={`${id}-sky`} x2="0" y2="1">
-        <stop stopColor={["#123e48", "#3a1634", "#281646", "#062030", "#0a2540"][scene]} />
-        <stop offset="1" stopColor={["#7eaa77", "#ba603b", "#684e95", "#0f766e", "#0284c7"][scene]} />
+        <stop stopColor={["#123e48", "#3a1634", "#281646", "#062030", "#0a2540", "#062b24"][scene]} />
+        <stop offset="1" stopColor={["#7eaa77", "#ba603b", "#684e95", "#0f766e", "#0284c7", "#059669"][scene]} />
       </linearGradient>
       <linearGradient id={`${id}-metal`} x2="0.8" y2="1">
         <stop stopColor="#66839e" /><stop offset=".4" stopColor="#182940" /><stop offset=".7" stopColor="#344a69" /><stop offset="1" stopColor="#111b30" />
@@ -66,6 +66,16 @@ export default function PortalArtwork({ scene }: { scene: 0 | 1 | 2 | 3 | 4 }) {
       {scene === 4 && (
         <image
           href="/assets/aistudio/Meta_AI_938446604_1736504401148517_8259272878692196472_n_20261220_235035_e8892094.webp"
+          x="28"
+          y="20"
+          width="164"
+          height="202"
+          preserveAspectRatio="xMidYMid slice"
+        />
+      )}
+      {scene === 5 && (
+        <image
+          href="/assets/aistudio/Meta_AI_934327292_1856795135608224_1445892233824637319_n_20261220_234530_fed07c72.webp"
           x="28"
           y="20"
           width="164"

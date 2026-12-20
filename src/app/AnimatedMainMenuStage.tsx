@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import BackflipRig, { applyPoseToRig, createEmptyRigHandle } from "./BackflipRig";
+import BackflipRig, { applyPoseToRig, BACKFLIP_FRAMES, createEmptyRigHandle } from "./BackflipRig";
 import {
   BACKFLIP_DURATION_MS,
   RIG_HIP_X,
@@ -183,7 +183,7 @@ export default function AnimatedMainMenuStage({
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    for (const url of ADHAM_TURNTABLE_FRAMES) {
+    for (const url of [...ADHAM_TURNTABLE_FRAMES, ...BACKFLIP_FRAMES]) {
       const preload = new Image();
       preload.src = url;
     }
@@ -585,7 +585,7 @@ export default function AnimatedMainMenuStage({
             for (let i = samples; i >= 0; i -= 1) {
               const ep = Math.max(0.21, p - i * 0.032);
               const ePose = solveBackflipPose(ep, useRightProfile);
-              const px = hipPivotX + ePose.hipX * 0.85;
+              const px = hipPivotX + ePose.hipX * 0.82;
               const py = 486 - 255 * ePose.heightRatio;
               pts.push(`${i === samples ? "M" : "L"} ${px.toFixed(1)} ${py.toFixed(1)}`);
             }

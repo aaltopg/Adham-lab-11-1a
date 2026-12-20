@@ -408,6 +408,7 @@ footer small { letter-spacing: 1px; }
 .portal-2 { --portal-color: #ca83ff; }
 .portal-3 { --portal-color: #2dd4bf; }
 .portal-4 { --portal-color: #38bdf8; }
+.portal-5 { --portal-color: #10b981; }
 .portal-art { display: block; width: 100%; max-width: 235px; height: auto; overflow: visible; }
 .portal-card-label { display: grid; gap: 4px; text-align: center; }
 .portal-card-label strong { font-size: clamp(15px, 2.4vw, 24px); }
@@ -482,6 +483,7 @@ footer small { letter-spacing: 1px; }
 .portal-hall .portal-2 { --portal-color: #ca83ff; }
 .portal-hall .portal-3 { --portal-color: #2dd4bf; }
 .portal-hall .portal-4 { --portal-color: #38bdf8; }
+.portal-hall .portal-5 { --portal-color: #10b981; }
 .portal-hall .portal-card { border-color: var(--portal-color); }
 .home-screen .destination-0 { color: #83edbb; border-color: #4caa80; }
 .home-screen .destination-1 { color: #ffb47d; border-color: #bc7349; }

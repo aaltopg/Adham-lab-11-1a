@@ -3,7 +3,8 @@ import type { PortalIndex } from "./PortalScreen";
 
 export default function ComicScene({ mission, frame, choice }: { mission: PortalIndex; frame: number; choice: number | null }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  const safeMission: PortalIndex = mission === 1 || mission === 2 || mission === 3 || mission === 4 ? mission : 0;
+  const safeMission: PortalIndex =
+    mission === 1 || mission === 2 || mission === 3 || mission === 4 || mission === 5 ? mission : 0;
   const safeFrame = Number.isInteger(frame) ? Math.max(0, Math.min(4, frame)) : 0;
   const safeChoice = choice === 0 || choice === 1 ? choice : null;
   const colors = [
@@ -12,12 +13,20 @@ export default function ComicScene({ mission, frame, choice }: { mission: Portal
     ["#262654", "#715299", "#91e8ff"],
     ["#041d2c", "#0f766e", "#fde047"],
     ["#0a2540", "#0284c7", "#7ef9ff"],
+    ["#062b24", "#059669", "#fbbf24"],
   ][safeMission];
   const close = safeFrame === 1 || safeFrame === 3;
   const hero = close ? { x: 15, y: 12, w: 150, h: 390 }
     : safeFrame === 2 ? { x: 34, y: 28, w: 72, h: 188 }
     : safeFrame === 4 ? { x: 137, y: 32, w: 65, h: 170 } : { x: 106, y: 18, w: 78, h: 204 };
-  const sceneNames = ["وادي الفطر مع أدهم وماريو", "أدهم والنمر الناري", "أدهم والروبوت في ورشة الضوء", "أدهم في سباق الطريق السريع", "أدهم وروبوتي في مغامرة الروبوت المفقود"];
+  const sceneNames = [
+    "وادي الفطر مع أدهم وماريو",
+    "أدهم والنمر الناري",
+    "أدهم والروبوت في ورشة الضوء",
+    "أدهم في سباق الطريق السريع",
+    "أدهم وروبوتي في مغامرة الروبوت المفقود",
+    "أدهم وأصدقاؤه في الغابة السحرية",
+  ];
   const frameNames = ["بداية المغامرة", "اكتشاف جديد", "لحظة الاختيار", "نتيجة الاختيار", "الاستعداد للتحدي"];
   const frameDescriptions: Record<PortalIndex, string[]> = {
     0: ["أدهم يستكشف وادي الفطر بين التلال.", "يلتقي أدهم ماريو في الوادي.", "يظهر أمام أدهم طريقان للاختيار.", safeChoice === 0 ? "علامة نجاح تلخص اختيار أدهم." : "نجمة مضيئة تلخص فكرة أدهم.", "بوابة مضيئة تدعو أدهم إلى التحدي."],
@@ -25,6 +34,7 @@ export default function ComicScene({ mission, frame, choice }: { mission: Portal
     2: ["يرى أدهم روبوتًا صغيرًا قرب جسر ناقص.", "يشير الروبوت إلى الجسر الذي يحتاج إصلاحًا.", "يفكر أدهم والروبوت في طريقة للمساعدة.", "علامة مضيئة تلخص قرار أدهم.", "يستعد أدهم والروبوت لإكمال التحدي."],
     3: ["عربية التيربو الخضراء تنطلق على الطريق السريع.", "الطريق يتوسع من حارتين إلى أربع حارات.", "يختار أدهم بين الطريق السريع والمدينة.", "صناديق التطوير السري والعملات الذهبية تلمع.", "يستعد أدهم للسباق ضد الوقت."],
     4: ["يكشف أدهم عن روبوتي صديقه الآلي الجديد في المختبر.", "ينطلق روبوتي بسرعة نحو المدينة وتبدأ إشارة التتبع.", "يختار أدهم طريقه للبحث عن روبوتي.", "يعثر أدهم على روبوتي يلعب بالكرة في حديقة المدينة.", "يستعد أدهم لتحدي استعادة روبوتي إلى بوابة المختبر."],
+    5: ["أدهم وأصدقاؤه يستكشفون الغابة السحرية ذات الأشجار الضخمة.", "يلتقون الطائر الملون حارس الغابة ويطلب مساعدتهم.", "يختار أدهم كيف يواجه تحديات الغابة.", "يعبرون النهر ويحلّون ألغاز المخلوقات السحرية.", "يعيدون الجواهر السحرية أمام الكهف ويحتفلون مع الطائر."],
   };
   const titleId = `${id}-title`;
   const descriptionId = `${id}-description`;
@@ -139,6 +149,22 @@ export default function ComicScene({ mission, frame, choice }: { mission: Portal
                 : safeFrame === 3
                   ? "/assets/aistudio/Meta_AI_932719259_1944755996894741_3952152385229216669_n_20261220_235445_f49e98c9.webp"
                   : "/assets/aistudio/Meta_AI_932420405_1747761007361086_1840276720985698535_n_20261220_235223_24b62b3d.webp"
+          }
+          x="0"
+          y="0"
+          width="320"
+          height="230"
+          preserveAspectRatio="xMidYMid slice"
+        />
+      )}
+      {safeMission === 5 && (
+        <image
+          href={
+            safeFrame === 0
+              ? "/assets/aistudio/Meta_AI_934327292_1856795135608224_1445892233824637319_n_20261220_234530_fed07c72.webp"
+              : safeFrame <= 3
+                ? "/assets/aistudio/Meta_AI_932420027_1198606529353879_4063209570223273342_n_20261220_234749_fab0ee69.webp"
+                : "/assets/aistudio/Meta_AI_933671277_1131620846544700_8825061779383328678_n_20261220_234416_c4a58bfa.webp"
           }
           x="0"
           y="0"

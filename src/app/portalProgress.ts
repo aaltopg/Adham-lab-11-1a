@@ -5,7 +5,7 @@ const KEY = "adham-lab-11-comic-progress";
 const CHANGE_EVENT = "adham:portal-progress-change";
 
 function isPortalIndex(value: unknown): value is PortalIndex {
-  return value === 0 || value === 1 || value === 2 || value === 3 || value === 4;
+  return value === 0 || value === 1 || value === 2 || value === 3 || value === 4 || value === 5;
 }
 
 function isPortalProgress(value: unknown): value is PortalProgress {
