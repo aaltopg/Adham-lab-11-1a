@@ -1,4 +1,5 @@
 import { openDB } from "idb";
+import type { AdhamSceneSnapshot } from "../game/scenes/AdhamScene";
 
 export type GameProgress = { bestShards: number; completed: boolean };
 export type AdventureScreen = "story" | "playing" | "mini-game" | "circuit-game" | "wind-intro" | "wind-game" | "bridge-intro" | "bridge-game" | "memory-game" | "ending";
@@ -8,6 +9,8 @@ export type AdventureCheckpoint = {
   strengthBadge: string | null;
   windRoute: "watch" | "gust";
   bridgeApproach: "wide-base" | "side-brace";
+  sceneSnapshot?: AdhamSceneSnapshot;
+  completed?: boolean;
   savedAt?: number;
 };
 
@@ -55,6 +58,21 @@ function validSavedAt(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 && value <= Date.now() + 60_000;
 }
 
+function isSceneSnapshot(value: unknown): value is AdhamSceneSnapshot {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const snapshot = value as Record<string, unknown>;
+  return typeof snapshot.shards === "number" && Number.isInteger(snapshot.shards) && snapshot.shards >= 0 && snapshot.shards <= 10
+    && (snapshot.collectedShardIndices === undefined || (Array.isArray(snapshot.collectedShardIndices)
+      && snapshot.collectedShardIndices.length === snapshot.shards
+      && new Set(snapshot.collectedShardIndices).size === snapshot.shards
+      && snapshot.collectedShardIndices.every(index => Number.isInteger(index) && index >= 0 && index < 10)))
+    && typeof snapshot.xRatio === "number" && Number.isFinite(snapshot.xRatio) && snapshot.xRatio >= 0 && snapshot.xRatio <= 1
+    && typeof snapshot.yRatio === "number" && Number.isFinite(snapshot.yRatio) && snapshot.yRatio >= 0 && snapshot.yRatio <= 1
+    && typeof snapshot.velocityX === "number" && Number.isFinite(snapshot.velocityX)
+    && typeof snapshot.velocityY === "number" && Number.isFinite(snapshot.velocityY)
+    && typeof snapshot.facingLeft === "boolean";
+}
+
 function isAdventureCheckpoint(value: unknown): value is AdventureCheckpoint {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const checkpoint = value as Record<string, unknown>;
@@ -63,6 +81,8 @@ function isAdventureCheckpoint(value: unknown): value is AdventureCheckpoint {
     && (checkpoint.strengthBadge === null || checkpoint.strengthBadge === "فضول الباحث" || checkpoint.strengthBadge === "إصرار المجرّب")
     && (checkpoint.windRoute === "watch" || checkpoint.windRoute === "gust")
     && (checkpoint.bridgeApproach === "wide-base" || checkpoint.bridgeApproach === "side-brace")
+    && (checkpoint.sceneSnapshot === undefined || isSceneSnapshot(checkpoint.sceneSnapshot))
+    && (checkpoint.completed === undefined || typeof checkpoint.completed === "boolean")
     && (checkpoint.savedAt === undefined || validSavedAt(checkpoint.savedAt));
 }
 

@@ -14,6 +14,7 @@ import TouchControls from "./TouchControls";
 import { useGameSound } from "./useGameSound";
 import MainLabHub from "./MainLabHub";
 import type { PortalIndex } from "./PortalScreen";
+import { canOpenFamilyMessage, shouldClearAdventureCheckpointForPortal } from "./adventureRules";
 const PortalScreen = lazy(() => import("./PortalScreen"));
 import { useAdventureMusic } from "./useAdventureMusic";
 import MusicVolume from "./MusicVolume";
@@ -42,6 +43,7 @@ function GameApp() {
   const pendingSaveRef = useRef<GameProgress | null>(null);
   const savedSinceMountRef = useRef(false);
   const [shards, setShards] = useState(0);
+  const [sceneSnapshot, setSceneSnapshot] = useState<AdhamSceneSnapshot | undefined>(undefined);
   const [progress, setProgress] = useState<GameProgress>(EMPTY_PROGRESS);
   const [ready, setReady] = useState(false);
   const [saveAvailable, setSaveAvailable] = useState(true);
@@ -132,7 +134,8 @@ function GameApp() {
       const request = ++checkpointRead;
       void loadCheckpoint().then((saved) => {
         if (!active || request !== checkpointRead) return;
-        setCheckpoint(saved && Object.hasOwn(ADHAM_MVP_STORY.nodes, saved.nodeId) ? saved : null);
+        const valid = saved && Object.hasOwn(ADHAM_MVP_STORY.nodes, saved.nodeId) ? saved : null;
+        setCheckpoint(valid?.screen === "ending" && valid.completed !== true ? { ...valid, screen: "memory-game" } : valid);
       });
     };
     syncCheckpoint();
@@ -166,12 +169,14 @@ function GameApp() {
     let active = true;
     const next: AdventureCheckpoint = {
       screen, nodeId: storyNode.id, strengthBadge, windRoute, bridgeApproach,
+      ...(sceneSnapshot ? { sceneSnapshot } : {}),
+      ...(screen === "ending" ? { completed: true } : {}),
     };
     void saveCheckpoint(next).then(() => {
       if (active) { setCheckpoint(next); setCheckpointError(false); }
     }).catch(() => { if (active) setCheckpointError(true); });
     return () => { active = false; };
-  }, [screen, storyNode.id, strengthBadge, windRoute, bridgeApproach]);
+  }, [screen, storyNode.id, strengthBadge, windRoute, bridgeApproach, sceneSnapshot]);
 
   const resumeAdventure = () => {
     if (!checkpoint) return;
@@ -186,8 +191,9 @@ function GameApp() {
     setStrengthBadge(checkpoint.strengthBadge);
     setWindRoute(checkpoint.windRoute);
     setBridgeApproach(checkpoint.bridgeApproach);
-    pendingSceneSnapshotRef.current = undefined;
-    setShards(0);
+    pendingSceneSnapshotRef.current = checkpoint.sceneSnapshot;
+    setSceneSnapshot(checkpoint.sceneSnapshot);
+    setShards(checkpoint.sceneSnapshot?.shards ?? 0);
     setScreen(checkpoint.screen);
   };
 
@@ -198,7 +204,9 @@ function GameApp() {
     let game: import("phaser").Game | undefined;
     const orientation = window.matchMedia("(orientation: portrait)");
     const handleOrientationChange = () => {
-      pendingSceneSnapshotRef.current = sceneRef.current?.getSnapshot() ?? pendingSceneSnapshotRef.current;
+      const snapshot = sceneRef.current?.getSnapshot() ?? pendingSceneSnapshotRef.current;
+      pendingSceneSnapshotRef.current = snapshot;
+      if (snapshot) { setSceneSnapshot(snapshot); setShards(snapshot.shards); }
       setGameAttempt((attempt) => attempt + 1);
     };
     orientation.addEventListener("change", handleOrientationChange);
@@ -241,6 +249,7 @@ function GameApp() {
           if (!active) return;
           sound.play("collect");
           setShards(score);
+          setSceneSnapshot(scene.getSnapshot());
           setProgress((previous) => {
             const next = {
               ...previous,
@@ -308,18 +317,12 @@ function GameApp() {
     }
   };
 
-  const finishAdventure = () => {
-    sceneRef.current?.clearTouchInput();
-    pendingSceneSnapshotRef.current = undefined;
-    music.stop();
-    setScreen("ending");
-  };
-
   const restartAdventure = () => {
     setCheckpoint(null);
     setCheckpointError(false);
     void clearCheckpoint().catch(() => setCheckpointError(true));
     pendingSceneSnapshotRef.current = undefined;
+    setSceneSnapshot(undefined);
     sceneRef.current = null;
     storyRef.current = new StoryEngine(ADHAM_MVP_STORY);
     setStoryNode(storyRef.current.getCurrentNode());
@@ -334,15 +337,16 @@ function GameApp() {
 
   const openChapter = (chapter: number) => {
     if (!Number.isInteger(chapter) || chapter < 0 || chapter > 3) return;
-    if (chapter === 0) music.start();
-    else music.stop();
-    if (chapter < 3) {
-      setPortalInitial(chapter as PortalIndex);
-      setScreen("portals");
+    if (chapter === 3) {
+      if (!canOpenFamilyMessage(checkpoint)) return;
+      music.stop();
+      setScreen("ending");
       return;
     }
-    restartAdventure();
-    setScreen("ending");
+    if (chapter === 0) music.start();
+    else music.stop();
+    setPortalInitial(chapter as PortalIndex);
+    setScreen("portals");
   };
 
   const openPortals = () => {
@@ -353,12 +357,18 @@ function GameApp() {
 
   const enterPortal = (index: PortalIndex, choice: number) => {
     if (![0, 1, 2, 3, 4, 5].includes(index) || ![0, 1].includes(choice)) return;
+    if (!shouldClearAdventureCheckpointForPortal(index)) {
+      setHighwayTheme(index === 3 && choice === 1 ? "city" : "highway");
+      setScreen(index === 3 ? "highway-game" : index === 4 ? "roboti-game" : "forest-game");
+      return;
+    }
     setCheckpoint(null);
     setCheckpointError(false);
     void clearCheckpoint().catch(() => setCheckpointError(true));
     if (index === 0) music.start();
     else music.stop();
     pendingSceneSnapshotRef.current = undefined;
+    setSceneSnapshot(undefined);
     setShards(0);
     setReady(false);
     setGameLoadError(false);
@@ -414,6 +424,7 @@ function GameApp() {
     {fullscreenMessage && <p className="fullscreen-message" role="status" dir="rtl">{fullscreenMessage}</p>}
     {screen === "intro" && <MainLabHub
       hasCheckpoint={Boolean(checkpoint)}
+      canOpenEnding={canOpenFamilyMessage(checkpoint)}
       soundEnabled={sound.enabled}
       fullscreen={isFullscreen}
       onSound={sound.toggle}
@@ -459,7 +470,6 @@ function GameApp() {
     {screen === "ending" && <section className="story-card ending-card" dir="rtl"><img className="hero-portrait ending-portrait" src="/assets/adham-home-portrait.png" alt="أدهم بعد انتهاء المغامرة" /><span className="eyebrow">مهمتك خلصت… وحكايتك مستمرة</span><h2>إحنا فخورين بيك يا أدهم</h2>{strengthBadge && <div className="strength-badge ending-badge">رحلتك أظهرت {strengthBadge}</div>}<p>بنحبك في كل وقت، سواء كسبت أو خسرت، نجحت أو أخفقت. حبنا ليك دايمًا ومن غير أي شروط.</p><span>بابا وماما ❤️</span><button className="story-action restart-action" onClick={restartAdventure}>ابدأ مغامرة جديدة</button></section>}
     {screen === "playing" && <section className="hud"><div><span>PERSONAL BEST</span><strong>{progress.bestShards} / 10</strong></div><div><span>LEVEL STATUS</span><strong>{progress.completed ? "GATE OPENED" : "COLLECT 10 SHARDS"}</strong></div><div><span>SAVE STATUS</span><strong>{saveAvailable ? "LOCAL SAVE READY" : "SAVE PENDING"}</strong>{retryAvailable && <button className="retry-save" onClick={retrySave}>RETRY SAVE</button>}</div></section>}
     {screen === "playing" && <TouchControls onHold={hold} />}
-    {screen === "playing" && <button className="finish-adventure" onClick={finishAdventure}>اذهب إلى رسالة بابا وماما</button>}
     {screen === "highway-game" && <LazyFeature><TurboHighwayMiniGame initialTheme={highwayTheme} onBack={() => setScreen("portals")} /></LazyFeature>}
     {screen === "roboti-game" && <LazyFeature><RobotiBoardGame onBack={() => setScreen("portals")} /></LazyFeature>}
     {screen === "forest-game" && <LazyFeature><EnchantedForestBoardGame onBack={() => setScreen("portals")} /></LazyFeature>}

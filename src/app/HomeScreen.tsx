@@ -18,6 +18,7 @@ function DestinationIcon({ index }: { index: number }) {
 
 export type HomeScreenProps = {
   hasCheckpoint: boolean;
+  canOpenEnding?: boolean;
   soundEnabled: boolean;
   fullscreen: boolean;
   onSound: () => void;

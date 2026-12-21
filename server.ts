@@ -219,11 +219,7 @@ async function startServer() {
   app.use(express.json({ limit: "32kb" }));
 
   app.get("/api/health", (_req, res) => {
-    res.json({
-      ok: true,
-      ttsConfigured: Boolean(process.env.GEMINI_API_KEY),
-      cooldownActive: Date.now() < ttsCooldownUntil,
-    });
+    res.json({ ok: true });
   });
 
   app.post("/api/tts", async (req, res) => {
@@ -260,13 +256,13 @@ async function startServer() {
       const wavBuffer = await generateEgyptianSpeech(rawText, voice);
       res.setHeader("Content-Type", "audio/wav");
       res.setHeader("Content-Length", String(wavBuffer.length));
-      res.setHeader("Cache-Control", "public, max-age=86400");
+      res.setHeader("Cache-Control", "private, no-store");
       res.status(200).send(wavBuffer);
     } catch (error) {
       if (error instanceof RateLimitCooldownError) {
         res.setHeader("Retry-After", String(error.retryAfterSeconds));
         res.status(429).json({
-          error: error.message,
+          error: "خدمة الصوت مشغولة مؤقتًا. جرّب مرة تانية بعد قليل.",
           code: "RATE_LIMITED",
           retryAfterSeconds: error.retryAfterSeconds,
         });
@@ -282,7 +278,7 @@ async function startServer() {
         console.warn(`TTS rate limit reached; pausing upstream TTS calls for ${retryAfterSeconds}s.`);
         res.setHeader("Retry-After", String(retryAfterSeconds));
         res.status(429).json({
-          error: message,
+          error: "خدمة الصوت مشغولة مؤقتًا. جرّب مرة تانية بعد قليل.",
           code: "RATE_LIMITED",
           retryAfterSeconds,
         });
@@ -290,7 +286,7 @@ async function startServer() {
       }
 
       console.error("TTS synthesis error:", message);
-      res.status(502).json({ error: message });
+      res.status(502).json({ error: "تعذر إنشاء الصوت حاليًا. جرّب مرة تانية بعد قليل." });
     }
   });
 

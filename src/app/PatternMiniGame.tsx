@@ -2,6 +2,11 @@ import { useState, type KeyboardEvent } from "react";
 import { crystalPatterns as rounds } from "./crystalPatterns";
 
 type PatternMiniGameProps = { onComplete: () => void };
+export function getSolvedPatternAction(round: number, totalRounds: number, solved: boolean): "next" | "complete" | null {
+  if (!solved || !Number.isInteger(round) || !Number.isInteger(totalRounds) || round < 0 || round >= totalRounds) return null;
+  return round === totalRounds - 1 ? "complete" : "next";
+}
+
 const crystals = [
   { id: "cyan", label: "النجم الأزرق", mark: "✦" },
   { id: "purple", label: "الماسة البنفسجية", mark: "◆" },
@@ -17,6 +22,7 @@ export default function PatternMiniGame({ onComplete }: PatternMiniGameProps) {
   const [lastChoice, setLastChoice] = useState<number | null>(null);
   const [streak, setStreak] = useState(0);
   const current = rounds[round];
+  const solvedAction = getSolvedPatternAction(round, rounds.length, solved);
   const choose = (choice: number) => {
     if (solved) return;
     setAttempts(previous => previous + 1);
@@ -55,7 +61,7 @@ export default function PatternMiniGame({ onComplete }: PatternMiniGameProps) {
     <p role="status" aria-live="polite">أنماط صحيحة وراء بعضها {streak}</p>
     {!solved && <button className="secondary-action" onClick={() => setHint(!hint)} aria-expanded={hint}>💡 تلميح</button>}
     {hint && !solved && <p role="status">{current.hint}</p>}
-    {solved && round < rounds.length - 1 && <button className="secondary-action" onClick={nextPractice}>جرّب نمط إضافي</button>}
-    {solved && <button className="story-action" onClick={onComplete}>تابع إلى ممر الرياح</button>}
+    {solvedAction === "next" && <button className="secondary-action" onClick={nextPractice}>النمط التالي</button>}
+    {solvedAction === "complete" && <button className="story-action" onClick={onComplete}>تابع إلى لغز الدائرة الكهربائية</button>}
   </section>;
 }

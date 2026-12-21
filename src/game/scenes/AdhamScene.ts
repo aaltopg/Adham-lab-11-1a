@@ -17,7 +17,7 @@ import {
 } from "../crouchAssist";
 
 type TouchState = { left: boolean; right: boolean; down: boolean; jump: boolean };
-export type AdhamSceneSnapshot = { shards: number; xRatio: number; yRatio: number; velocityX: number; velocityY: number; facingLeft: boolean };
+export type AdhamSceneSnapshot = { shards: number; collectedShardIndices?: number[]; xRatio: number; yRatio: number; velocityX: number; velocityY: number; facingLeft: boolean };
 
 export class AdhamScene extends Phaser.Scene {
   private player!: Phaser.Physics.Arcade.Sprite;
@@ -26,6 +26,7 @@ export class AdhamScene extends Phaser.Scene {
   private spaceKey!: Phaser.Input.Keyboard.Key;
   private touch: TouchState = { left: false, right: false, down: false, jump: false };
   private shards = 0;
+  private collectedShardIndices = new Set<number>();
   private readonly initialSnapshot?: AdhamSceneSnapshot;
   private scoreText!: Phaser.GameObjects.Text;
   private gate!: Phaser.GameObjects.Rectangle;
@@ -68,6 +69,7 @@ export class AdhamScene extends Phaser.Scene {
     const { width, height } = this.scale;
     return {
       shards: this.shards,
+      collectedShardIndices: [...this.collectedShardIndices],
       xRatio: Phaser.Math.Clamp(this.player.x / width, 0, 1),
       yRatio: Phaser.Math.Clamp(this.player.y / height, 0, 1),
       velocityX: (this.player.body as Phaser.Physics.Arcade.Body).velocity.x,
@@ -98,6 +100,7 @@ export class AdhamScene extends Phaser.Scene {
     }
     this.shards = Phaser.Math.Clamp(Math.floor(this.initialSnapshot?.shards ?? 0), 0, REQUIRED_SHARDS);
     const snapshot = this.initialSnapshot;
+    this.collectedShardIndices = new Set(snapshot?.collectedShardIndices ?? Array.from({ length: this.shards }, (_, index) => index));
     const playerStart = snapshot
       ? {
           x: Phaser.Math.Clamp((Number.isFinite(snapshot.xRatio) ? snapshot.xRatio : .1) * width, heroWidth / 2 + 8, width - heroWidth / 2 - 8),
@@ -316,12 +319,14 @@ export class AdhamScene extends Phaser.Scene {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     this.reduceMotion = reduceMotion;
     for (let i = 0; i < REQUIRED_SHARDS; i++) {
-      if (i < this.shards) continue;
+      if (this.collectedShardIndices.has(i)) continue;
       const { x, y } = layout.shards[i];
       const shard = this.add.circle(x, y, 11, 0xffc66b).setStrokeStyle(3, 0xffe7ad);
       this.physics.add.existing(shard, true);
       this.physics.add.overlap(this.player, shard, () => {
+        if (this.collectedShardIndices.has(i)) return;
         shard.destroy();
+        this.collectedShardIndices.add(i);
         this.shards += 1;
         this.scoreText.setText(`SHARDS  ${this.shards}/${REQUIRED_SHARDS}`);
         this.events.emit("score", this.shards);

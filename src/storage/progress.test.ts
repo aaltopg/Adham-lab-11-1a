@@ -9,7 +9,7 @@ vi.mock("idb", () => ({
   openDB: mocks.openDB,
 }));
 
-import { loadProgress } from "./progress";
+import { loadCheckpoint, loadProgress } from "./progress";
 
 describe("loadProgress", () => {
   beforeEach(() => {
@@ -63,5 +63,34 @@ describe("loadProgress", () => {
       status: "ok",
       progress: { bestShards, completed: false },
     });
+  });
+});
+
+describe("loadCheckpoint scene snapshots", () => {
+  const checkpoint = {
+    screen: "playing",
+    nodeId: "shared",
+    strengthBadge: null,
+    windRoute: "watch",
+    bridgeApproach: "wide-base",
+    sceneSnapshot: { shards: 7, collectedShardIndices: [0, 2, 3, 5, 6, 8, 9], xRatio: 0.63, yRatio: 0.52, velocityX: 0, velocityY: 12, facingLeft: false },
+  };
+
+  it("accepts a saved player snapshot with collected shard progress", async () => {
+    mocks.get.mockResolvedValue(checkpoint);
+    await expect(loadCheckpoint()).resolves.toMatchObject(checkpoint);
+  });
+
+  it.each([
+    { ...checkpoint, sceneSnapshot: { ...checkpoint.sceneSnapshot, shards: 11 } },
+    { ...checkpoint, sceneSnapshot: { ...checkpoint.sceneSnapshot, collectedShardIndices: [0, 2, 3, 5, 6, 8, 8] } },
+    { ...checkpoint, sceneSnapshot: { ...checkpoint.sceneSnapshot, collectedShardIndices: [0, 2] } },
+    { ...checkpoint, sceneSnapshot: { ...checkpoint.sceneSnapshot, collectedShardIndices: [0, 2, 3, 5, 6, 8, 10] } },
+    { ...checkpoint, sceneSnapshot: { ...checkpoint.sceneSnapshot, xRatio: 1.5 } },
+    { ...checkpoint, sceneSnapshot: { ...checkpoint.sceneSnapshot, velocityY: Number.NaN } },
+    { ...checkpoint, completed: "yes" },
+  ])("rejects malformed checkpoint data: %j", async (stored) => {
+    mocks.get.mockResolvedValue(stored);
+    await expect(loadCheckpoint()).resolves.toBeNull();
   });
 });

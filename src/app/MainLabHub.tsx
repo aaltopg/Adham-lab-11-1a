@@ -56,6 +56,7 @@ function readAchievementSnapshot(): AchievementSnapshot {
 const chapters = ["مغامرة البلورات", "ممر الرياح", "ورشة الضوء", "رسالة العائلة"] as const;
 export function getChapterAction(index: number, props: HomeScreenProps): (() => void) | null {
   if (!Number.isInteger(index) || index < 0 || index >= chapters.length) return null;
+  if (index === 3 && props.canOpenEnding !== true) return null;
   return () => props.onChapter(index);
 }
 export function getPrimaryHubAction(props: HomeScreenProps): () => void { return props.hasCheckpoint ? props.onResume : props.onStart; }
@@ -82,6 +83,11 @@ export default function MainLabHub(props: HomeScreenProps) {
     window.addEventListener("storage", onStorage); window.addEventListener("focus", refresh); window.addEventListener("pageshow", refresh); document.addEventListener("visibilitychange", onVisibility);
     return () => { window.removeEventListener("storage", onStorage); window.removeEventListener("focus", refresh); window.removeEventListener("pageshow", refresh); document.removeEventListener("visibilitychange", onVisibility); };
   }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.documentElement.dir = direction;
+  }, [language, direction]);
 
   const changeLanguage = () => {
     const next = language === "ar" ? "en" : "ar";
@@ -110,10 +116,12 @@ export default function MainLabHub(props: HomeScreenProps) {
         <h2 id="hub-chapter-title">{t.chapters}</h2>
         <div className="hub-chapter-list">
           {chapters.map((chapter, index) => (
-            <button type="button" key={chapter} onClick={() => { setChapterDialogOpen(false); getChapterAction(index, props)?.(); }}>
+            <button type="button" key={chapter} disabled={index === 3 && props.canOpenEnding !== true} onClick={() => { setChapterDialogOpen(false); getChapterAction(index, props)?.(); }}>
               {`${t.chapterPrefix} 0${index + 1}`}
               <strong>{language === "ar" ? chapter : ["CRYSTAL ADVENTURE", "WIND PASSAGE", "LIGHT WORKSHOP", "FAMILY MESSAGE"][index]}</strong>
-              <span aria-hidden="true">↗</span>
+              {index === 3 && props.canOpenEnding !== true
+                ? <small>{language === "ar" ? "تُفتح بعد إكمال المغامرة" : "Unlocks after completing the adventure"}</small>
+                : <span aria-hidden="true">↗</span>}
             </button>
           ))}
         </div>

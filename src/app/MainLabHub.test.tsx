@@ -42,8 +42,12 @@ describe("MainLabHub destination routing", () => {
 
   it("routes valid chapter choices to the existing chapter callback", () => {
     const props = makeProps();
-    getChapterAction(3, props)?.();
-    expect(props.onChapter).toHaveBeenCalledWith(3);
+    expect(getChapterAction(3, props)).toBeNull();
+    const completed = makeProps({ canOpenEnding: true });
+    getChapterAction(3, completed)?.();
+    expect(completed.onChapter).toHaveBeenCalledWith(3);
+    getChapterAction(2, props)?.();
+    expect(props.onChapter).toHaveBeenCalledWith(2);
     expect(getChapterAction(-1, props)).toBeNull();
     expect(getChapterAction(4, props)).toBeNull();
   });
