@@ -323,20 +323,20 @@
 }
 
 .playground-screen__header {
-  margin: 0 0 17px;
+  margin: 0 0 12px;
 }
 
 .playground-screen__header h1 {
   margin: 0;
   color: #fff;
-  font-size: clamp(1.35rem, 5.6vw, 1.8rem);
-  line-height: 1.25;
+  font-size: clamp(1rem, 4.7vw, 1.15rem);
+  line-height: 1.2;
   text-shadow: 0 0 13px rgb(91 209 244 / 28%);
 }
 
 .playground-challenge-list {
   display: grid;
-  gap: clamp(12px, 3vw, 16px);
+  gap: 7px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -345,12 +345,15 @@
 .playground-challenge {
   position: relative;
   display: grid;
-  place-items: center;
-  min-height: clamp(104px, 21vw, 122px);
-  margin-left: clamp(52px, 11.7vw, 68px);
-  padding: 14px 18px 14px clamp(40px, 8vw, 52px);
+  grid-template-columns: 42px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 55px;
+  margin: 0;
+  padding: 4px 8px;
   border: 1.5px solid rgb(97 223 245 / 88%);
-  border-radius: 13px;
+  border-radius: 12px;
   background: linear-gradient(105deg, rgb(16 39 70 / 97%), rgb(11 24 48 / 97%) 60%, rgb(9 20 40 / 97%));
   box-shadow: 0 0 11px rgb(71 204 236 / 24%), 0 0 27px rgb(35 112 171 / 14%), inset 0 0 22px rgb(67 188 223 / 9%);
   color: inherit;
@@ -374,45 +377,23 @@
 
 .playground-challenge::before,
 .playground-challenge::after {
-  position: absolute;
-  left: 8px;
-  width: 13px;
-  height: 13px;
-  border-color: var(--playground-gold);
-  content: "";
-  opacity: .95;
-}
-
-.playground-challenge::before {
-  top: 8px;
-  border-top: 2px solid;
-  border-left: 2px solid;
-}
-
-.playground-challenge::after {
-  bottom: 8px;
-  border-bottom: 2px solid;
-  border-left: 2px solid;
+  display: none;
 }
 
 .playground-challenge__icon {
-  position: absolute;
-  top: 50%;
-  left: calc(-1 * clamp(52px, 11.7vw, 68px));
   display: grid;
   place-items: center;
-  width: clamp(88px, 18.2vw, 108px);
-  aspect-ratio: 1;
-  transform: translateY(-50%);
-  border: 2px solid rgb(97 223 245 / 96%);
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgb(97 223 245 / 78%);
   border-radius: 50%;
   background: radial-gradient(circle, var(--playground-panel) 0%, #081426 78%);
   box-shadow: 0 0 10px rgb(67 204 238 / 46%), inset 0 0 17px rgb(72 189 226 / 13%);
 }
 
 .playground-challenge__icon svg {
-  width: 65%;
-  height: 65%;
+  width: 24px;
+  height: 24px;
   overflow: visible;
   filter: drop-shadow(0 0 4px rgb(75 208 240 / 44%));
 }
@@ -444,19 +425,25 @@
   color: #fff;
   direction: rtl;
   font-family: "Rakkas", var(--al11-font-ui, system-ui, sans-serif);
-  font-size: clamp(25px, 6vw, 38px);
+  font-size: clamp(16px, 5vw, 18px);
   font-variant-ligatures: contextual;
   font-feature-settings: "calt" 1;
   font-weight: 400;
-  line-height: 1.55;
+  line-height: 1.28;
   text-align: center;
   text-shadow: 0 0 10px rgb(182 236 255 / 19%);
 }
 
+.playground-challenge__arrow {
+  color: var(--playground-gold);
+  font: 800 16px/1 system-ui, sans-serif;
+  text-align: center;
+}
+
 .playground-back {
-  min-height: 46px;
-  margin-top: 18px;
-  padding: 10px 20px;
+  min-height: 30px;
+  margin-top: 14px;
+  padding: 6px 16px;
   border: 1px solid var(--playground-cyan);
   border-radius: 13px;
   background: linear-gradient(110deg, #102746, #0b1830);
@@ -475,12 +462,22 @@
 
 @media (max-width: 380px) {
   .playground-screen { padding-inline: 10px; }
-  .playground-challenge { min-height: 104px; margin-left: 52px; padding-inline-start: 38px; }
-  .playground-challenge__icon { left: -52px; width: 88px; }
-  .playground-challenge__label { font-size: clamp(22px, 6.4vw, 27px); }
   .welcome-start__portrait { height: min(64dvh, 600px); }
   .welcome-menu__item { min-height: 62px; grid-template-columns: 40px minmax(0, 1fr) 24px; padding-inline: 12px; }
   .welcome-menu__icon { width: 38px; height: 38px; }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .playground-screen { padding-block: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-bottom)); }
+  .playground-screen__header { margin-bottom: 8px; }
+  .playground-screen__header h1 { font-size: clamp(1rem, 4vh, 1.15rem); line-height: 1.1; }
+  .playground-challenge-list { gap: 4px; }
+  .playground-challenge { grid-template-columns: 27px minmax(0, 1fr) 12px; gap: 5px; min-height: 31px; padding: 2px 5px; border-radius: 8px; }
+  .playground-challenge__icon { width: 25px; height: 25px; }
+  .playground-challenge__icon svg { width: 17px; height: 17px; }
+  .playground-challenge__label { font-size: clamp(12px, 3.1vh, 14px); line-height: 1.12; }
+  .playground-challenge__arrow { font-size: 11px; }
+  .playground-back { min-height: 24px; margin-top: 8px; padding: 4px 10px; border-radius: 7px; font-size: .8rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

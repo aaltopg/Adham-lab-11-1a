@@ -522,21 +522,30 @@ function GameApp() {
         <header className="playground-screen__header"><h1>الملعب</h1></header>
         <ol className="playground-challenge-list" aria-label="التحديات">
           {playgroundChallenges.map((challenge) => <li className="playground-challenge-item" key={challenge.name}>
-          {challenge.icon === "space" ? <button type="button" className="playground-challenge playground-challenge--launchable" onClick={() => setScreen("space-game")} aria-label={`ابدأ ${challenge.name}`}>
+          {challenge.icon === "bros" ? <button type="button" className="playground-challenge playground-challenge--launchable" onClick={() => setScreen("playing")} aria-label={`ابدأ ${challenge.name}`}>
               <span className="playground-challenge__icon" aria-hidden="true"><PlaygroundChallengeIcon icon={challenge.icon} /></span>
               <span className="playground-challenge__label">{challenge.name}</span>
+              <span className="playground-challenge__arrow" aria-hidden="true">←</span>
+            </button> : challenge.icon === "space" ? <button type="button" className="playground-challenge playground-challenge--launchable" onClick={() => setScreen("space-game")} aria-label={`ابدأ ${challenge.name}`}>
+              <span className="playground-challenge__icon" aria-hidden="true"><PlaygroundChallengeIcon icon={challenge.icon} /></span>
+              <span className="playground-challenge__label">{challenge.name}</span>
+              <span className="playground-challenge__arrow" aria-hidden="true">←</span>
             </button> : challenge.icon === "here-there" ? <button type="button" className="playground-challenge playground-challenge--launchable" onClick={() => setScreen("burrow-game")} aria-label={`ابدأ ${challenge.name}`}>
               <span className="playground-challenge__icon" aria-hidden="true"><PlaygroundChallengeIcon icon={challenge.icon} /></span>
               <span className="playground-challenge__label">{challenge.name}</span>
+              <span className="playground-challenge__arrow" aria-hidden="true">←</span>
             </button> : challenge.icon === "asphalt" ? <button type="button" className="playground-challenge playground-challenge--launchable" onClick={() => setScreen("asphalt-game")} aria-label={`ابدأ ${challenge.name}`}>
               <span className="playground-challenge__icon" aria-hidden="true"><PlaygroundChallengeIcon icon={challenge.icon} /></span>
               <span className="playground-challenge__label">{challenge.name}</span>
+              <span className="playground-challenge__arrow" aria-hidden="true">←</span>
             </button> : challenge.icon === "lines" ? <button type="button" className="playground-challenge playground-challenge--launchable" onClick={() => setScreen("maze-game")} aria-label={`ابدأ ${challenge.name}`}>
               <span className="playground-challenge__icon" aria-hidden="true"><PlaygroundChallengeIcon icon={challenge.icon} /></span>
               <span className="playground-challenge__label">{challenge.name}</span>
+              <span className="playground-challenge__arrow" aria-hidden="true">←</span>
             </button> : <div className="playground-challenge">
               <span className="playground-challenge__icon" aria-hidden="true"><PlaygroundChallengeIcon icon={challenge.icon} /></span>
               <span className="playground-challenge__label">{challenge.name}</span>
+              <span className="playground-challenge__arrow" aria-hidden="true">←</span>
             </div>}
           </li>)}
         </ol>

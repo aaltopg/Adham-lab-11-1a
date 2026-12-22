@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const appSource = readFileSync(new URL("./App.tsx", import.meta.url), "utf8");
+const hubStyles = readFileSync(new URL("./main-lab-hub.css", import.meta.url), "utf8");
 
 describe("Main Lab Hub route integration", () => {
   it("uses the animated lab only for first launch and keeps MainLabHub for later welcome stages", () => {
@@ -19,6 +20,19 @@ describe("Main Lab Hub route integration", () => {
     expect(appSource).toContain('setTimeout(() => setWelcomeStage("menu"), 8000)');
     expect(appSource).toContain('stage={welcomeStage}');
     expect(appSource).toContain('onPlay={() => setWelcomeStage("birthday")}');
+  });
+
+  it("connects Super Dodo Bros to its playable screen through a keyboard-accessible button", () => {
+    expect(appSource).toContain('challenge.icon === "bros" ? <button type="button"');
+    expect(appSource).toContain('onClick={() => setScreen("playing")}');
+  });
+
+  it("renders compact Playground rows in portrait and short landscape layouts", () => {
+    expect(appSource.match(/className="playground-challenge__arrow"/g)?.length).toBeGreaterThanOrEqual(5);
+    expect(hubStyles).toContain("gap: 7px;");
+    expect(hubStyles).toContain("min-height: 55px;");
+    expect(hubStyles).toContain("@media (orientation: landscape) and (max-height: 500px)");
+    expect(hubStyles).toContain("min-height: 31px;");
   });
 
   it("connects the space challenge to its playable screen and returns to the playground", () => {
