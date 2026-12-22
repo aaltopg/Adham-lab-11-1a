@@ -4,10 +4,12 @@ import { describe, expect, it } from "vitest";
 const appSource = readFileSync(new URL("./App.tsx", import.meta.url), "utf8");
 
 describe("Main Lab Hub route integration", () => {
-  it("uses MainLabHub for the intro route instead of the legacy HomeScreen", () => {
+  it("uses the animated lab only for first launch and keeps MainLabHub for later welcome stages", () => {
     expect(appSource).toContain('import MainLabHub, { type WelcomeStage } from "./MainLabHub";');
+    expect(appSource).toContain('import AnimatedMainMenuStage from "./AnimatedMainMenuStage";');
     expect(appSource).toContain('screen === "intro" || screen === "playground" ? "hub-shell" : "shell"');
-    expect(appSource).toContain('{screen === "intro" && <MainLabHub');
+    expect(appSource).toContain('{screen === "intro" && welcomeStage === "start" && <AnimatedMainMenuStage');
+    expect(appSource).toContain('{screen === "intro" && welcomeStage !== "start" && <MainLabHub');
     expect(appSource).not.toContain('import HomeScreen from "./HomeScreen";');
   });
 
@@ -16,6 +18,7 @@ describe("Main Lab Hub route integration", () => {
     expect(appSource).toContain('if (welcomeStage !== "birthday") return;');
     expect(appSource).toContain('setTimeout(() => setWelcomeStage("menu"), 8000)');
     expect(appSource).toContain('stage={welcomeStage}');
+    expect(appSource).toContain('onPlay={() => setWelcomeStage("birthday")}');
   });
 
   it("connects the space challenge to its playable screen and returns to the playground", () => {

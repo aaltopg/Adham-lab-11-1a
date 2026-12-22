@@ -13,6 +13,7 @@ import ChapterProgress from "./ChapterProgress";
 import TouchControls from "./TouchControls";
 import { useGameSound } from "./useGameSound";
 import MainLabHub, { type WelcomeStage } from "./MainLabHub";
+import AnimatedMainMenuStage from "./AnimatedMainMenuStage";
 import type { PortalIndex } from "./PortalScreen";
 import { canOpenFamilyMessage, shouldClearAdventureCheckpointForPortal } from "./adventureRules";
 const PortalScreen = lazy(() => import("./PortalScreen"));
@@ -34,6 +35,7 @@ const MoonlitBurrowMiniGame = lazy(() => import("./MoonlitBurrowMiniGame"));
 const MoonlitHedgeMazeMiniGame = lazy(() => import("./MoonlitHedgeMazeMiniGame"));
 
 const EMPTY_PROGRESS: GameProgress = { bestShards: 0, completed: false };
+const ignoreStartNavigation = () => {};
 type PlaygroundIconName = "bros" | "space" | "here-there" | "asphalt" | "lines";
 const playgroundChallenges: { name: string; icon: PlaygroundIconName }[] = [
   { name: "سُوبَر دُودُو بْروز", icon: "bros" },
@@ -92,6 +94,7 @@ function GameApp() {
   const storyRef = useRef(new StoryEngine(ADHAM_MVP_STORY));
   const [screen, setScreen] = useState<Screen>("intro");
   const [welcomeStage, setWelcomeStage] = useState<WelcomeStage>("start");
+  const [startLanguage, setStartLanguage] = useState<"ar" | "en">("ar");
   const [portalInitial, setPortalInitial] = useState<PortalIndex | null>(null);
   const [storyNode, setStoryNode] = useState(storyRef.current.getCurrentNode());
   const [strengthBadge, setStrengthBadge] = useState<string | null>(null);
@@ -475,7 +478,38 @@ function GameApp() {
     </header>}
     {screen !== "intro" && screen !== "portals" && screen !== "playground" && screen !== "space-game" && screen !== "burrow-game" && screen !== "maze-game" && screen !== "garage" && screen !== "studio" && screen !== "birthday" && screen !== "visual-vault" && screen !== "logic-core" && screen !== "gallery" && screen !== "highway-game" && screen !== "asphalt-game" && screen !== "roboti-game" && screen !== "forest-game" && <ChapterProgress screen={screen} />}
     {fullscreenMessage && <p className="fullscreen-message" role="status" dir="rtl">{fullscreenMessage}</p>}
-    {screen === "intro" && <MainLabHub
+    {screen === "intro" && welcomeStage === "start" && <AnimatedMainMenuStage
+      language={startLanguage}
+      hasCheckpoint={Boolean(checkpoint)}
+      soundEnabled={sound.enabled}
+      fullscreen={isFullscreen}
+      vaultEnabled={false}
+      logicEnabled={false}
+      galleryEnabled={false}
+      showConsolidatedNavigation={false}
+      playLabel="PLAY"
+      visualVaultLabel="VISUAL VAULT"
+      logicCoreLabel="LOGIC CORE"
+      colorForgeLabel="COLOR FORGE"
+      galleryLabel="GALLERY"
+      homeLabel="HOME"
+      labLabel="LAB"
+      inventoryLabel="INVENTORY"
+      storeLabel="STORE"
+      achievementsLabel="ACHIEVEMENTS"
+      comingSoonLabel="COMING SOON"
+      onPlay={() => setWelcomeStage("birthday")}
+      onColorForge={ignoreStartNavigation}
+      onGallery={ignoreStartNavigation}
+      onLab={ignoreStartNavigation}
+      onInventory={ignoreStartNavigation}
+      onStore={ignoreStartNavigation}
+      onOpenChapters={ignoreStartNavigation}
+      onToggleLanguage={() => setStartLanguage((current) => current === "ar" ? "en" : "ar")}
+      onToggleFullscreen={() => void toggleFullscreen()}
+      onToggleSound={sound.toggle}
+    />}
+    {screen === "intro" && welcomeStage !== "start" && <MainLabHub
       stage={welcomeStage}
       onStart={() => setWelcomeStage("birthday")}
       onLibrary={openPortals}

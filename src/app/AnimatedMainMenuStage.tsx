@@ -11,7 +11,7 @@ import {
 import "./animated-main-menu.css";
 
 export const MAIN_MENU_ARTWORK = "/assets/aistudio/1797706104070_e682744d.jpg";
-export const MAIN_MENU_BG_CLEAN = "/assets/aistudio/lab_menu_bg_clean.jpg";
+export const MAIN_MENU_BG_CLEAN = "/assets/aistudio/lab_menu_bg_start_plate.jpg";
 
 export const ADHAM_TURNTABLE_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315] as const;
 export const ADHAM_TURNTABLE_FRAMES = ADHAM_TURNTABLE_ANGLES.map(
@@ -48,6 +48,7 @@ type Props = {
   vaultEnabled: boolean;
   logicEnabled: boolean;
   galleryEnabled: boolean;
+  showConsolidatedNavigation?: boolean;
   playLabel: string;
   visualVaultLabel: string;
   logicCoreLabel: string;
@@ -88,6 +89,7 @@ export default function AnimatedMainMenuStage({
   vaultEnabled,
   logicEnabled,
   galleryEnabled,
+  showConsolidatedNavigation = false,
   playLabel,
   visualVaultLabel,
   logicCoreLabel,
@@ -115,7 +117,6 @@ export default function AnimatedMainMenuStage({
   onToggleSound,
 }: Props) {
   const [imageFailed, setImageFailed] = useState(false);
-  const [bgCleanFailed, setBgCleanFailed] = useState(false);
   const [toast, setToast] = useState("");
   const [turnAngle, setTurnAngle] = useState(0);
   const [isDraggingChar, setIsDraggingChar] = useState(false);
@@ -878,16 +879,6 @@ export default function AnimatedMainMenuStage({
         <div className="amm-controls__group">
           <button
             type="button"
-            className="amm-ctrl-btn"
-            onClick={onOpenChapters}
-          >
-            {isAr ? "الفصول" : "Chapters"}
-          </button>
-        </div>
-
-        <div className="amm-controls__group">
-          <button
-            type="button"
             className="amm-ctrl-btn amm-ctrl-btn--icon"
             onClick={onToggleLanguage}
             aria-label={isAr ? "Switch to English" : "التبديل إلى العربية"}
@@ -1062,17 +1053,14 @@ export default function AnimatedMainMenuStage({
             {/* 1. الخلفية النظيفة (بدون الشخصية الثابتة خلف الدوران) */}
             <g id="layer-bg" ref={bgLayerRef} className="amm-layer amm-layer--bg" data-depth="0.02">
               <image
-                href={bgCleanFailed ? MAIN_MENU_ARTWORK : MAIN_MENU_BG_CLEAN}
+                href={MAIN_MENU_BG_CLEAN}
                 x="-18"
                 y="-24"
                 width="1116"
                 height="1968"
                 preserveAspectRatio="xMidYMid slice"
                 opacity="0.96"
-                onError={() => {
-                  if (!bgCleanFailed) setBgCleanFailed(true);
-                  else setImageFailed(true);
-                }}
+                onError={() => setImageFailed(true)}
               />
             </g>
 
@@ -1357,6 +1345,7 @@ export default function AnimatedMainMenuStage({
             </g>
 
             {/* 6. أزرار القائمة الرئيسية (مناطق تفاعلية مفصولة مع عمق وظلال ولمعان متحرك) */}
+            {showConsolidatedNavigation && (
             <g id="layer-button-shadows" ref={pedestalShadowsRef} style={{ pointerEvents: "none" }} aria-hidden="true">
               <ellipse cx="178" cy="1474" rx="142" ry="26" fill="url(#ammContactShadow)" opacity="0.62" />
               <ellipse cx="902" cy="1474" rx="142" ry="26" fill="url(#ammContactShadow)" opacity="0.62" />
@@ -1364,8 +1353,11 @@ export default function AnimatedMainMenuStage({
               <ellipse cx="902" cy="1742" rx="144" ry="28" fill="url(#ammContactShadow)" opacity="0.64" />
               <ellipse cx="540" cy="1588" rx="268" ry="34" fill="url(#ammContactShadow)" opacity="0.72" />
             </g>
+            )}
 
             <g id="layer-buttons">
+              {showConsolidatedNavigation && (
+              <>
               <g
                 className="amm-btn-zone amm-btn-zone--vault"
                 role="button"
@@ -1513,6 +1505,8 @@ export default function AnimatedMainMenuStage({
                   stroke="transparent"
                 />
               </g>
+              </>
+              )}
 
               <g
                 className="amm-btn-zone amm-btn-zone--play amm-anim-play"
@@ -1602,20 +1596,10 @@ export default function AnimatedMainMenuStage({
               >
                 <rect className="amm-btn-zone__surface" x="886" y="20" width="84" height="84" rx="16" fill="transparent" stroke="transparent" />
               </g>
-              <g
-                className="amm-btn-zone"
-                role="button"
-                tabIndex={0}
-                aria-label={isAr ? "فتح فصول المغامرة" : "Open adventure chapters"}
-                data-action="CHAPTERS"
-                onClick={triggerZone(isAr ? "الفصول" : "Chapters", onOpenChapters)}
-                onKeyDown={activateOnKey(triggerZone(isAr ? "الفصول" : "Chapters", onOpenChapters))}
-              >
-                <rect className="amm-btn-zone__surface" x="974" y="20" width="84" height="84" rx="16" fill="transparent" stroke="transparent" />
-              </g>
             </g>
 
             {/* 8. الشريط السفلي */}
+            {showConsolidatedNavigation && (
             <g id="layer-bottom-nav" clipPath="url(#clip-bottom-nav)">
               <image
                 href={MAIN_MENU_ARTWORK}
@@ -1686,6 +1670,7 @@ export default function AnimatedMainMenuStage({
                 <rect className="amm-btn-zone__surface" x="864" y="1775" width="216" height="145" fill="transparent" stroke="transparent" />
               </g>
             </g>
+            )}
           </svg>
         )}
 
