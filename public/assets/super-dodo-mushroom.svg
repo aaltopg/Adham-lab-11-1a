@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="مشروم أحمر ببقع بيضاء">
+  <defs>
+    <linearGradient id="cap" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#ff6c62"/>
+      <stop offset="0.55" stop-color="#ed4650"/>
+      <stop offset="1" stop-color="#cf3446"/>
+    </linearGradient>
+    <linearGradient id="stem" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#fff5dd"/>
+      <stop offset="1" stop-color="#e7d6b7"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#c93245"/>
+      <stop offset="0.5" stop-color="#aa2a3d"/>
+      <stop offset="1" stop-color="#c93245"/>
+    </linearGradient>
+  </defs>
+  <path d="M92 143 C95 164 88 189 89 216 C90 229 99 237 112 238 L145 238 C158 237 167 228 167 216 C167 189 160 164 164 143 Z" fill="url(#stem)" stroke="#10182f" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M39 137 C39 98 58 69 91 57 C99 40 112 32 128 32 C145 32 159 41 167 57 C200 68 218 97 218 132 C218 149 207 159 190 160 C168 162 151 149 128 149 C105 149 88 162 67 160 C50 158 39 151 39 137 Z" fill="url(#cap)" stroke="#10182f" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M44 134 C66 143 90 140 108 135 C117 132 123 130 128 130 C134 130 141 133 151 136 C174 143 197 143 214 133 C214 151 204 158 190 160 C168 162 151 149 128 149 C105 149 88 162 67 160 C51 158 42 151 44 134 Z" fill="url(#rim)" opacity="0.72"/>
+  <path d="M62 92 C69 75 83 65 99 61" fill="none" stroke="#ff9a82" stroke-width="5" stroke-linecap="round" opacity="0.7"/>
+  <circle cx="128" cy="78" r="18" fill="#fff8e8" stroke="#e7d8bd" stroke-width="2"/>
+  <circle cx="82" cy="111" r="15" fill="#fff8e8" stroke="#e7d8bd" stroke-width="2"/>
+  <circle cx="174" cy="111" r="15" fill="#fff8e8" stroke="#e7d8bd" stroke-width="2"/>
+  <path d="M104 155 C103 177 98 203 100 222" fill="none" stroke="#d8c7a8" stroke-width="4" stroke-linecap="round" opacity="0.6"/>
+</svg>

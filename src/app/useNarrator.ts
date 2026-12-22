@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { Capacitor } from "@capacitor/core";
+import { TextToSpeech } from "@capacitor-community/text-to-speech";
 import { fetchVoiceoverManifest, readRecordingFiles, recordingFor, type RecordingFiles, type RecordingLine } from "./storyRecordings";
 
 export type NarratorVoice = "Puck" | "Fenrir" | "Kore" | "Charon" | "Zephyr";
@@ -61,7 +63,28 @@ function signalNarration(playing: boolean) {
   }
 }
 
+type OfflineArabicVoice = { index: number; lang: string };
+let offlineArabicVoicePromise: Promise<OfflineArabicVoice | null> | null = null;
+
+function getOfflineArabicVoice(): Promise<OfflineArabicVoice | null> {
+  if (!offlineArabicVoicePromise) {
+    const check = TextToSpeech.getSupportedVoices().then(({ voices }) => {
+      const arabicVoices = voices
+        .map((voice, index) => ({ voice, index }))
+        .filter(({ voice }) => voice.localService && /^ar(?:[-_]|$)/i.test(voice.lang));
+      const selected = arabicVoices.find(({ voice }) => /^ar[-_]EG/i.test(voice.lang)) ?? arabicVoices[0];
+      return selected ? { index: selected.index, lang: selected.voice.lang } : null;
+    }).catch(() => null);
+    offlineArabicVoicePromise = check.then((voice) => {
+      if (!voice) offlineArabicVoicePromise = null;
+      return voice;
+    });
+  }
+  return offlineArabicVoicePromise;
+}
+
 export function useNarrator(lines?: readonly RecordingLine[], silent = false, defaultVoice: NarratorVoice = "Puck") {
+  const isAndroidNative = Capacitor.getPlatform() === "android";
   const browserReady = !silent && typeof window !== "undefined";
   const speechAvailable = browserReady && "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
   const [files, setFiles] = useState<RecordingFiles>({});
@@ -69,6 +92,7 @@ export function useNarrator(lines?: readonly RecordingLine[], silent = false, de
   const available = browserReady || Object.keys(files).length > 0;
   const [enabled, setEnabled] = useState(true);
   const [status, setStatus] = useState<"idle" | "loading" | "speaking" | "paused" | "error">("idle");
+  const [nativeVoiceMissing, setNativeVoiceMissing] = useState(false);
   const [voice, setVoiceState] = useState<NarratorVoice>(defaultVoice);
   const enabledRef = useRef(true);
   const voiceRef = useRef<NarratorVoice>(defaultVoice);
@@ -121,6 +145,7 @@ export function useNarrator(lines?: readonly RecordingLine[], silent = false, de
     generation.current++;
     abortTtsRequest();
     stopAudio();
+    if (isAndroidNative) void TextToSpeech.stop().catch(() => undefined);
     if (speechAvailable) window.speechSynthesis.cancel();
     utteranceRef.current = null;
     signalNarration(false);
@@ -182,7 +207,42 @@ export function useNarrator(lines?: readonly RecordingLine[], silent = false, de
     synth.speak(utterance);
   };
 
+  const speakOnAndroid = (text: string, id: number) => {
+    stopAudio();
+    void TextToSpeech.stop().catch(() => undefined);
+    setStatus("loading");
+    void (async () => {
+      const localVoice = await getOfflineArabicVoice();
+      if (id !== generation.current) return;
+      if (!localVoice) {
+        setNativeVoiceMissing(true);
+        signalNarration(false);
+        setStatus("error");
+        return;
+      }
+      setNativeVoiceMissing(false);
+      setStatus("speaking");
+      signalNarration(true);
+      try {
+        await TextToSpeech.speak({ text, lang: localVoice.lang, rate: 0.9, pitch: 1, volume: 1, voice: localVoice.index });
+        if (id === generation.current) {
+          signalNarration(false);
+          setStatus("idle");
+        }
+      } catch {
+        if (id === generation.current) {
+          signalNarration(false);
+          setStatus("error");
+        }
+      }
+    })();
+  };
+
   const speakEgyptianTts = (text: string, id: number, voiceOverride?: NarratorVoice) => {
+    if (isAndroidNative) {
+      speakOnAndroid(text, id);
+      return;
+    }
     const selectedVoice = voiceOverride ?? voiceRef.current;
     const cacheKey = `${selectedVoice}:${text}`;
     const cachedUrl = getCachedBlobUrl(cacheKey);
@@ -293,5 +353,5 @@ export function useNarrator(lines?: readonly RecordingLine[], silent = false, de
     };
   }, [status]);
 
-  return { available, enabled, status, recordingStatus, voice, setVoice, speak, stop, toggle, pauseOrResume };
+  return { available, enabled, status, nativeVoiceMissing, recordingStatus, voice, setVoice, speak, stop, toggle, pauseOrResume };
 }

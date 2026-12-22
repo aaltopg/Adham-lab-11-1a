@@ -7,7 +7,7 @@
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  min-height: 100svh;
+  min-height: var(--al11-viewport-height, 100vh);
   width: 100%;
   padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
   background: radial-gradient(circle at 50% 8%, #0d2a4a 0%, #061224 58%, #030812 100%);

@@ -86,6 +86,7 @@ export class AdhamScene extends Phaser.Scene {
     for (const name of ["idle", "walk", "run", "jump"]) {
       this.load.spritesheet(`adham-${name}`, `/assets/adham-${name}.png`, { frameWidth: 192, frameHeight: 320 });
     }
+    this.load.image("super-dodo-mushroom", "/assets/super-dodo-mushroom.svg");
   }
 
   create() {
@@ -321,24 +322,25 @@ export class AdhamScene extends Phaser.Scene {
     for (let i = 0; i < REQUIRED_SHARDS; i++) {
       if (this.collectedShardIndices.has(i)) continue;
       const { x, y } = layout.shards[i];
-      const shard = this.add.circle(x, y, 11, 0xffc66b).setStrokeStyle(3, 0xffe7ad);
-      this.physics.add.existing(shard, true);
-      this.physics.add.overlap(this.player, shard, () => {
+      const mushroom = this.physics.add.staticImage(x, y, "super-dodo-mushroom");
+      const itemSize = layout.portrait ? 46 : 40;
+      mushroom.setDisplaySize(itemSize, itemSize).refreshBody();
+      this.physics.add.overlap(this.player, mushroom, () => {
         if (this.collectedShardIndices.has(i)) return;
-        shard.destroy();
+        mushroom.destroy();
         this.collectedShardIndices.add(i);
         this.shards += 1;
-        this.scoreText.setText(`SHARDS  ${this.shards}/${REQUIRED_SHARDS}`);
+        this.scoreText.setText(`MUSHROOMS  ${this.shards}/${REQUIRED_SHARDS}`);
         this.events.emit("score", this.shards);
         if (isGateUnlocked(this.shards)) this.gate.setFillStyle(0x64dca9);
       });
       if (!reduceMotion) {
-        this.tweens.add({ targets: shard, y: y - 8, duration: 850 + i * 35, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+        this.tweens.add({ targets: mushroom, y: y - 8, duration: 850 + i * 35, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
       }
     }
 
     this.add.text(28, 24, "WADI GATE · FIRST DISCOVERY", { fontFamily: "Arial", fontSize: "17px", color: "#b0e5ff", letterSpacing: 3 });
-    this.scoreText = this.add.text(28, 54, `SHARDS  ${this.shards}/${REQUIRED_SHARDS}`, { fontFamily: "Arial", fontSize: "24px", color: "#ffffff", fontStyle: "bold" });
+    this.scoreText = this.add.text(28, 54, `MUSHROOMS  ${this.shards}/${REQUIRED_SHARDS}`, { fontFamily: "Arial", fontSize: "24px", color: "#ffffff", fontStyle: "bold" });
     this.gate = this.add.rectangle(layout.gate.x, layout.gate.y, 46, 110, this.shards >= REQUIRED_SHARDS ? 0x64dca9 : 0x1a2a44).setStrokeStyle(4, 0xba29e2);
     this.add.text(layout.gate.x, layout.gate.y - 80, "EXIT", { fontFamily: "Arial", fontSize: "14px", color: "#d5ddff" }).setOrigin(0.5);
     this.physics.add.existing(this.gate, true);
@@ -366,7 +368,7 @@ export class AdhamScene extends Phaser.Scene {
       Phaser.Input.Keyboard.KeyCodes.SPACE,
     ]);
     this.spaceKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
-    this.add.text(width / 2, height - 20, "MOVE  ◀ ▼ ▶     JUMP  ▲     COLLECT ALL 10", { fontFamily: "Arial", fontSize: layout.portrait ? "16px" : "13px", color: "#7f8db8" }).setOrigin(0.5);
+    this.add.text(width / 2, height - 20, "MOVE  ◀ ▼ ▶     JUMP  ▲     COLLECT 10 MUSHROOMS", { fontFamily: "Arial", fontSize: layout.portrait ? "16px" : "13px", color: "#7f8db8" }).setOrigin(0.5);
     this.game.events.emit("adham-scene-ready", this);
   }
 

@@ -1,6 +1,6 @@
 .birthday-stage {
   width: min(1120px, 100%);
-  min-height: 100svh;
+  min-height: var(--al11-viewport-height, 100vh);
   margin: 0 auto;
   padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
   color: var(--al11-white, #fff);

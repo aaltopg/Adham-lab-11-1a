@@ -9,7 +9,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 100svh;
+  min-height: var(--al11-viewport-height, 100vh);
   width: 100%;
   padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
   background: radial-gradient(circle at 50% 16%, #1e2d5c 0%, #101634 56%, #060918 100%);
@@ -104,7 +104,7 @@
 
 .lw-stage {
   position: relative;
-  height: min(calc(100svh - 156px), calc(96vw * 16 / 9));
+  height: min(calc(var(--al11-viewport-height, 100vh) - 156px), calc(96vw * 16 / 9));
   width: min(96vw, 490px);
   border-radius: 20px;
   overflow: hidden;

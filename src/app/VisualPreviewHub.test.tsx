@@ -7,13 +7,16 @@ describe("VisualPreviewHub", () => {
     vi.stubGlobal("window", { location: { href: "http://localhost/?preview=1" } });
     try {
       const markup = renderToStaticMarkup(<VisualPreviewHub />);
-      expect(markup).toContain('data-view="animated-9x16"');
-      expect(markup).toContain("ENGINEERED WITH LOVE BY DAD");
+      expect(markup).toContain('class="welcome-screen welcome-menu"');
       expect(markup).toContain('id="preview-scene-select"');
       expect(markup).toContain('aria-label="اختيار شاشة المعاينة"');
       expect(markup).toContain('aria-label="المشهد السابق"');
       expect(markup).toContain('aria-label="المشهد التالي"');
       expect(markup).toContain("المعمل الرئيسي");
+      const labels = ["المكتبة", "الملعب", "الاستوديو", "الجراج"];
+      const positions = labels.map((label) => markup.indexOf(label));
+      expect(positions.every((position) => position >= 0)).toBe(true);
+      expect(positions).toEqual([...positions].sort((left, right) => left - right));
       expect(markup).not.toContain('class="home-screen"');
     } finally {
       vi.unstubAllGlobals();

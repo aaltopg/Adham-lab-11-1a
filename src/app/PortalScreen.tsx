@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Capacitor } from "@capacitor/core";
 import PortalArtwork from "./PortalArtwork";
 import ComicScene from "./ComicScene";
 import RecordingScript from "./RecordingScript";
@@ -124,9 +125,13 @@ const recordingLines = portals.flatMap((portal, index) => [
 type Props = {
   initial: PortalIndex | null;
   previewOnly?: boolean;
+  libraryOnly?: boolean;
+  hasAdventureProgress?: boolean;
   onBack: () => void;
   onEnter: (index: PortalIndex, choice: number) => void;
   onMissionChange: (index: PortalIndex | null) => void;
+  onResumeAdventure?: () => void;
+  onClearAdventureProgress?: () => void;
   musicEnabled: boolean;
   onMusicToggle: () => void;
   musicVolume: number;
@@ -139,12 +144,14 @@ function textAt(index: PortalIndex, step: number, choice: number | null) {
     : step === 3 && choice !== null ? portal.choices[choice].reply : portal.ending;
 }
 
-export default function PortalScreen({ initial, previewOnly = false, onBack, onEnter, onMissionChange, musicEnabled, onMusicToggle, musicVolume, onMusicVolumeChange }: Props) {
+export default function PortalScreen({ initial, previewOnly = false, libraryOnly = false, hasAdventureProgress = false, onBack, onEnter, onMissionChange, onResumeAdventure, onClearAdventureProgress, musicEnabled, onMusicToggle, musicVolume, onMusicVolumeChange }: Props) {
   const [selected, setSelected] = useState<PortalIndex | null>(initial);
   const [step, setStep] = useState(0);
   const [choice, setChoice] = useState<number | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const [saved, setSaved] = useState(previewOnly ? null : loadPortalProgress);
+  const [confirmNewAdventureOpen, setConfirmNewAdventureOpen] = useState(false);
+  const [pendingPortal, setPendingPortal] = useState<PortalIndex | null>(null);
   const [recap, setRecap] = useState(false);
   const [reflection, setReflection] = useState<number | null>(null);
   const [bookmarkMessage, setBookmarkMessage] = useState("");
@@ -160,6 +167,7 @@ export default function PortalScreen({ initial, previewOnly = false, onBack, onE
   const activePanel = useRef<HTMLDivElement>(null);
   const portal = selected === null ? null : portals[selected];
   const currentText = selected === null ? "" : textAt(selected, step, choice);
+  const hasSavedProgress = Boolean(saved) || hasAdventureProgress;
 
   useEffect(() => {
     if (!previewOnly && initial !== null) narrator.speak(portals[initial].opening);
@@ -225,6 +233,29 @@ export default function PortalScreen({ initial, previewOnly = false, onBack, onE
     setSelected(saved.portal); setStep(saved.step); setChoice(saved.choice);
     reveal(textAt(saved.portal, saved.step, saved.choice));
   };
+  const startNewAdventure = (index?: PortalIndex) => {
+    if (hasSavedProgress) {
+      setPendingPortal(index ?? null);
+      setConfirmNewAdventureOpen(true);
+      return;
+    }
+    if (index !== undefined) select(index);
+  };
+  const confirmStartNewAdventure = () => {
+    const nextPortal = pendingPortal;
+    if (!previewOnly) {
+      clearPortalProgress();
+      onClearAdventureProgress?.();
+    }
+    setSaved(null);
+    setConfirmNewAdventureOpen(false);
+    setPendingPortal(null);
+    if (nextPortal !== null) select(nextPortal);
+  };
+  const cancelStartNewAdventure = () => {
+    setConfirmNewAdventureOpen(false);
+    setPendingPortal(null);
+  };
   const previous = () => {
     setDetailOpen(false);
     if (selected === null) return;
@@ -257,6 +288,57 @@ export default function PortalScreen({ initial, previewOnly = false, onBack, onE
     setChoice(nextChoice);
     reveal(textAt(selected, clamped, nextChoice));
   };
+
+  if (libraryOnly) {
+    return <section className="portal-hall portal-library-only" dir="rtl" aria-label="مكتبة الحكايات">
+      <div className="portal-heading">
+        <div>
+          <span className="eyebrow" dir="ltr">ADHAM LAB 11 · STORY LIBRARY</span>
+          <h1>{portal?.title ?? "مكتبة الحكايات"}</h1>
+          {!portal && <p>اختار حكاية مصوّرة واقرأها براحتك.</p>}
+        </div>
+        <button className="home-tool" onClick={portal ? backToPortals : onBack}>← {portal ? "كل القصص" : "القائمة الرئيسية"}</button>
+      </div>
+      {!portal ? <>
+        {hasAdventureProgress && onResumeAdventure && <button className="story-action portal-resume" onClick={() => { narrator.stop(); onResumeAdventure(); }}>▶ كمّل المغامرة</button>}
+        {saved && <button className="story-action portal-resume" onClick={resume}>▶ كمّل المغامرة · {portals[saved.portal].title} · {saved.step + 1}/5</button>}
+        {hasSavedProgress && <button className="secondary-action portal-new-adventure" onClick={() => startNewAdventure()}>مغامرة جديدة</button>}
+        <nav className="portal-grid" aria-label="قصص المغامرة">
+          {portals.map((item, index) => <button key={item.english} className={`portal-card portal-${index}`} onClick={() => startNewAdventure(index as PortalIndex)}>
+            <PortalArtwork scene={index as PortalIndex} />
+            <span className="portal-card-label"><strong>{item.title}</strong><small dir="ltr">{item.english}</small><span>اقرأ الحكاية ←</span></span>
+          </button>)}
+        </nav>
+        {confirmNewAdventureOpen && <div className="library-confirm-backdrop">
+          <section className="library-confirm" role="alertdialog" aria-modal="true" aria-labelledby="library-confirm-title" aria-describedby="library-confirm-description">
+            <h2 id="library-confirm-title">مغامرة جديدة؟</h2>
+            <p id="library-confirm-description">هيتم استبدال التقدم المحفوظ. هل تريد المتابعة؟</p>
+            <div className="library-confirm__actions">
+              <button className="home-tool" onClick={cancelStartNewAdventure}>احتفظ بالتقدم</button>
+              <button className="story-action" onClick={confirmStartNewAdventure}>ابدأ من جديد</button>
+            </div>
+          </section>
+        </div>}
+      </> : <div className={`library-reader${largeText ? " library-reader--large" : ""}`}>
+        <div className="library-reader__art"><PortalArtwork scene={selected!} /></div>
+        <article className="library-reader__content">
+          <span className="eyebrow" role="progressbar" aria-label="تقدم الحكاية" aria-valuemin={1} aria-valuemax={5} aria-valuenow={step + 1}>الفصل {selected! + 1} · الجزء {step + 1} من 5</span>
+          <h2>{portal.title}</h2>
+          <p className="library-reader__text" aria-live="polite">{currentText}</p>
+          {step === 2 && <div className="story-choices library-reader__choices">
+            {portal.choices.map((option, index) => <button className="story-action" key={option.label} onClick={() => choose(index)}>{option.label}</button>)}
+          </div>}
+          <div className="library-reader__actions">
+            <button className="home-tool" disabled={step === 0} onClick={previous}>الجزء السابق</button>
+            {step < 2 || step === 3 ? <button className="story-action" onClick={next}>كمّل الحكاية ←</button> : null}
+            {step === 4 && <button className="home-tool" onClick={reread}>اقرأ من البداية</button>}
+            {step === 4 && <button className="story-action" onClick={backToPortals}>كل القصص</button>}
+          </div>
+          <button className="home-tool library-reader__text-toggle" aria-pressed={largeText} onClick={() => setLargeText(!largeText)}>{largeText ? "النص العادي" : "تكبير النص"}</button>
+        </article>
+      </div>}
+    </section>;
+  }
 
   if (selected === 0 && marioView === "board") {
     return (
@@ -528,10 +610,10 @@ export default function PortalScreen({ initial, previewOnly = false, onBack, onE
           {selected === 0 && !previewOnly && <MusicVolume value={musicVolume} onChange={onMusicVolumeChange} />}
           {narrator.available && <>
             <button className="home-tool" aria-pressed={narrator.enabled} onClick={() => narrator.toggle(currentText)}>{narrator.enabled ? "♪ الصوت مفعّل" : "♪ تشغيل الراوي"}</button>
-            {(narrator.status === "speaking" || narrator.status === "paused") && <button className="home-tool" aria-label={narrator.status === "paused" ? "استكمل صوت الراوي" : "أوقف صوت الراوي مؤقتًا"} onClick={narrator.pauseOrResume}>{narrator.status === "paused" ? "▶ استكمل الصوت" : "Ⅱ إيقاف مؤقت"}</button>}
+            {(narrator.status === "speaking" || narrator.status === "paused") && Capacitor.getPlatform() !== "android" && <button className="home-tool" aria-label={narrator.status === "paused" ? "استكمل صوت الراوي" : "أوقف صوت الراوي مؤقتًا"} onClick={narrator.pauseOrResume}>{narrator.status === "paused" ? "▶ استكمل الصوت" : "Ⅱ إيقاف مؤقت"}</button>}
             <button className="home-tool" aria-label="أعد قراءة الجزء الحالي" onClick={() => narrator.speak(currentText, true)}>↻ اسمع تاني</button>
             <button className="home-tool" aria-label="أوقف صوت الراوي" onClick={narrator.stop}>■ أوقف القراءة</button>
-            {VOICE_OPTIONS.map(option => (
+            {Capacitor.getPlatform() !== "android" && VOICE_OPTIONS.map(option => (
               <button
                 key={option.id}
                 className="home-tool"
@@ -545,10 +627,11 @@ export default function PortalScreen({ initial, previewOnly = false, onBack, onE
           <button className="home-tool" aria-pressed={largeText} onClick={() => setLargeText(!largeText)}>تكبير النص</button>
         </div>
         <p className="narrator-note" role="status" aria-live="polite">
-          {narrator.status === "loading" ? "جاري تحضير الصوت المصري..." :
-            narrator.status === "speaking" ? "الراوي بيحكي دلوقتي بالمصري" :
+          {narrator.nativeVoiceMissing ? "مفيش صوت عربي محلي مثبت؛ نزّل بيانات صوت عربية من إعدادات تحويل النص إلى كلام في Android." :
+            narrator.status === "loading" ? (Capacitor.getPlatform() === "android" ? "جاري فحص الصوت العربي المحلي..." : "جاري تحضير الصوت المصري...") :
+            narrator.status === "speaking" ? (Capacitor.getPlatform() === "android" ? "الراوي بيحكي بصوت عربي محلي من الجهاز" : "الراوي بيحكي دلوقتي بالمصري") :
             narrator.status === "paused" ? "الراوي واقف مؤقت" :
-            narrator.status === "error" ? "تعذر تشغيل الراوي" : narrator.available ? "الراوي المصري جاهز" : "القراءة الصوتية غير متاحة"}
+            narrator.status === "error" ? "تعذر تشغيل الراوي" : narrator.available ? (Capacitor.getPlatform() === "android" ? "الراوي يعتمد على وجود صوت عربي محلي في Android" : "الراوي المصري جاهز") : "القراءة الصوتية غير متاحة"}
         </p>
         <div className="narrator-note" role="group" aria-label="مساعدة التنقل">
           استخدم زري السابق والتالي، أو السهمين يمينًا ويسارًا من لوحة المفاتيح.

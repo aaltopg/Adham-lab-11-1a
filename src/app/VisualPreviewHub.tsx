@@ -22,7 +22,7 @@ const scenes = [
   { title: "سوبر ماريو", summary: "حكاية الاستكشاف والفضول." },
   { title: "النمر الناري", summary: "حكاية ممر الرياح وتهدئة الغضب." },
   { title: "مكارم الأخلاق", summary: "حكاية التعاون ومساعدة الروبوت." },
-  { title: "بوابة الوادي", summary: "مشهد Phaser الفعلي لجمع البلورات." },
+  { title: "بوابة الوادي", summary: "مشهد Phaser الفعلي لجمع المشروم." },
   { title: "نمط البلورات", summary: "لغز النمط من تدفق اللعبة الحالي." },
   { title: "ممر الرياح", summary: "التمهيد ولعبة توجيه الطائرة." },
   { title: "ورشة الضوء", summary: "التمهيد ولعبة تركيب الجسر." },
@@ -79,8 +79,8 @@ function WadiGatePreview() {
       {failed && <div className="loading game-error" role="alert" dir="rtl"><p>تعذر تحميل مشهد الوادي في المعاينة.</p></div>}
     </div>
     <section className="hud preview-wadi-hud" aria-label="معلومات معاينة اللعب">
-      <div><span>بلورات هذه المعاينة</span><strong>{shards} / 10</strong></div>
-      <div><span>البوابة</span><strong>{completed ? "مفتوحة" : "مغلقة حتى جمع البلورات"}</strong></div>
+      <div><span>مشروم المرحلة</span><strong>{shards} / 10</strong></div>
+      <div><span>البوابة</span><strong>{completed ? "مفتوحة" : "مغلقة حتى جمع المشروم"}</strong></div>
       <div><span>الحفظ</span><strong>متوقف في المعاينة</strong></div>
     </section>
     <TouchControls onHold={hold} />
@@ -126,30 +126,14 @@ export default function VisualPreviewHub() {
     else setActive(13);
   };
 
-  const startFromHomeChapter = (chapter: number) => {
-    if (chapter === 0) setActive(5);
-    else if (chapter === 1) { setWindView("intro"); setActive(7); }
-    else if (chapter === 2) { setBridgeView("intro"); setActive(8); }
-    else { setFinaleView("ending"); setActive(9); }
-  };
-
   const renderScene = () => {
     if (active === 0) return <MainLabHub
-      hasCheckpoint={false}
-      soundEnabled={false}
-      fullscreen={false}
-      onSound={() => undefined}
-      onFullscreen={() => undefined}
+      stage="menu"
       onStart={() => setActive(1)}
-      onResume={() => setActive(1)}
-      onPortals={() => setActive(1)}
+      onLibrary={() => setActive(1)}
+      onPlayground={() => setActive(1)}
       onGarage={() => { setFinaleView("garage"); setActive(9); }}
       onStudio={() => { setFinaleView("studio"); setActive(9); }}
-      onBirthday={() => setActive(0)}
-      onVisualVault={() => setActive(11)}
-      onLogicCore={() => setActive(10)}
-      onGallery={() => setActive(12)}
-      onChapter={startFromHomeChapter}
     />;
 
     if (active === 1) return <PreviewPortal initial={null} onBack={() => setActive(0)} onEnter={openPortalChallenge} />;

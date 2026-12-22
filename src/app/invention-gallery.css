@@ -5,7 +5,7 @@
   --gal-gold: #ffc66b;
   --gal-mint: #64dca9;
   width: min(1220px, 100%);
-  min-height: 100svh;
+  min-height: var(--al11-viewport-height, 100vh);
   margin: 0 auto;
   padding: max(16px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(34px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
   color: var(--al11-white, #fff);
@@ -379,7 +379,7 @@
 
 .gallery-depth-stage {
   position: relative;
-  height: min(calc(100svh - 175px), calc(94vw * 16 / 9));
+  height: min(calc(var(--al11-viewport-height, 100vh) - 175px), calc(94vw * 16 / 9));
   max-width: 94vw;
   aspect-ratio: 9 / 16;
   border-radius: 24px;

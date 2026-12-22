@@ -14,7 +14,7 @@
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  min-height: 100svh;
+  min-height: var(--al11-viewport-height, 100vh);
   width: 100%;
   padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   background: radial-gradient(circle at 22% 10%, #241957 0%, #101638 48%, #070a1c 100%);
@@ -158,7 +158,7 @@
 
 @media (min-width: 860px) {
   .mbg-board-frame {
-    max-height: calc(100svh - 86px);
+    max-height: calc(var(--al11-viewport-height, 100vh) - 86px);
     width: auto;
     aspect-ratio: 831 / 1248;
   }
