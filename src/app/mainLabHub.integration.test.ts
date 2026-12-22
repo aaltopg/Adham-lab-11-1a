@@ -18,6 +18,34 @@ describe("Main Lab Hub route integration", () => {
     expect(appSource).toContain('stage={welcomeStage}');
   });
 
+  it("connects the space challenge to its playable screen and returns to the playground", () => {
+    expect(appSource).toContain('challenge.icon === "space" ? <button');
+    expect(appSource).toContain('onClick={() => setScreen("space-game")}');
+    expect(appSource).toContain('screen === "space-game" && <LazyFeature><SpaceShooterMiniGame onBack={() => setScreen("playground")} /></LazyFeature>');
+    expect(appSource).toContain('screen === "space-game" ||');
+  });
+
+  it("connects «here or there» to the playable moonlit burrow game and returns to the playground", () => {
+    expect(appSource).toContain('challenge.icon === "here-there" ? <button');
+    expect(appSource).toContain('onClick={() => setScreen("burrow-game")}');
+    expect(appSource).toContain('screen === "burrow-game" && <LazyFeature><MoonlitBurrowMiniGame onBack={() => setScreen("playground")} /></LazyFeature>');
+    expect(appSource).toContain('screen === "burrow-game" ||');
+  });
+
+  it("connects «asphalt» to the existing highway game and returns to the playground", () => {
+    expect(appSource).toContain('challenge.icon === "asphalt" ? <button');
+    expect(appSource).toContain('onClick={() => setScreen("asphalt-game")}');
+    expect(appSource).toContain('screen === "asphalt-game" && <LazyFeature><TurboHighwayMiniGame initialTheme="highway" onBack={() => setScreen("playground")} /></LazyFeature>');
+    expect(appSource).toContain('screen === "highway-game" && <LazyFeature><TurboHighwayMiniGame initialTheme={highwayTheme} onBack={() => setScreen("portals")} /></LazyFeature>');
+  });
+
+  it("connects «biscuit lines» to the playable moonlit garden maze and returns to the playground", () => {
+    expect(appSource).toContain('challenge.icon === "lines" ? <button');
+    expect(appSource).toContain('onClick={() => setScreen("maze-game")}');
+    expect(appSource).toContain('screen === "maze-game" && <LazyFeature><MoonlitHedgeMazeMiniGame onBack={() => setScreen("playground")} /></LazyFeature>');
+    expect(appSource).toContain('screen === "maze-game" ||');
+  });
+
   it("routes to the playground and renders the approved challenges in order", () => {
     expect(appSource).toContain('onPlayground={() => { music.stop(); setScreen("playground"); }}');
     expect(appSource).toContain('screen === "playground" && <section className="playground-screen"');

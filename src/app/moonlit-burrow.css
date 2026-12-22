@@ -1,0 +1,247 @@
+.moonlit-burrow {
+  --burrow-night: #071326;
+  --burrow-navy: #0b1830;
+  --burrow-panel: #102746;
+  --burrow-cyan: #61dff5;
+  --burrow-glow: #b0f9ff;
+  --burrow-gold: #f4c96b;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: var(--al11-viewport-height, 100vh);
+  min-height: 100dvh;
+  overflow: hidden;
+  padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  color: #f4fbff;
+  background: radial-gradient(ellipse at 50% 7%, #173b64 0%, var(--burrow-navy) 44%, var(--burrow-night) 84%, #050913 100%);
+  box-sizing: border-box;
+}
+
+.moonlit-burrow,
+.moonlit-burrow * {
+  box-sizing: border-box;
+}
+
+.moonlit-burrow__content {
+  display: grid;
+  grid-template-rows: auto auto minmax(230px, 1fr) auto;
+  gap: clamp(6px, 1.2vh, 12px);
+  width: min(100%, 720px);
+  min-height: 0;
+  flex: 1;
+  margin: 0 auto;
+}
+
+.moonlit-burrow__header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(6px, 2vw, 14px);
+  min-height: 48px;
+}
+
+.moonlit-burrow__back,
+.moonlit-burrow__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 8px 13px;
+  border: 1px solid rgb(97 223 245 / 62%);
+  border-radius: 12px;
+  background: linear-gradient(135deg, #143454, #0b1830);
+  color: #f4fbff;
+  font: 800 .86rem/1.2 var(--al11-font-ui, system-ui, sans-serif);
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: inset 0 1px rgb(255 255 255 / 12%), 0 0 14px rgb(97 223 245 / 12%);
+}
+
+.moonlit-burrow__back:hover,
+.moonlit-burrow__back:focus-visible,
+.moonlit-burrow__action:hover,
+.moonlit-burrow__action:focus-visible {
+  border-color: var(--burrow-gold);
+  outline: 2px solid var(--burrow-cyan);
+  outline-offset: 2px;
+}
+
+.moonlit-burrow__title {
+  margin: 0;
+  color: #eafcff;
+  font: 400 clamp(1.15rem, 4.6vw, 2rem)/1.2 "Rakkas", var(--al11-font-display, system-ui, sans-serif);
+  text-align: center;
+  text-shadow: 0 0 18px rgb(97 223 245 / 36%);
+  white-space: nowrap;
+}
+
+.moonlit-burrow__counter {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 92px;
+  padding: 5px 9px;
+  border: 1px solid rgb(97 223 245 / 48%);
+  border-radius: 11px;
+  background: rgb(8 19 38 / 84%);
+  color: #c8f8ff;
+  font: 700 .68rem/1.2 var(--al11-font-ui, system-ui, sans-serif);
+  white-space: nowrap;
+}
+
+.moonlit-burrow__counter strong {
+  color: var(--burrow-gold);
+  font-size: .92rem;
+}
+
+.moonlit-burrow__hint,
+.moonlit-burrow__instructions {
+  margin: 0;
+  color: rgb(234 250 255 / 86%);
+  font: 600 .78rem/1.45 var(--al11-font-ui, system-ui, sans-serif);
+  text-align: center;
+}
+
+.moonlit-burrow__playfield {
+  position: relative;
+  width: min(100%, 540px);
+  height: min(66dvh, 640px);
+  min-height: 220px;
+  max-height: 640px;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid rgb(97 223 245 / 70%);
+  border-radius: clamp(16px, 4vw, 26px);
+  background: #071326;
+  box-shadow: 0 16px 44px rgb(0 0 0 / 42%), 0 0 24px rgb(97 223 245 / 14%), inset 0 0 28px rgb(97 223 245 / 8%);
+}
+
+.moonlit-burrow__canvas,
+.moonlit-burrow__canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.moonlit-burrow__canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.moonlit-burrow__canvas canvas:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -5px;
+}
+
+.moonlit-burrow__status,
+.moonlit-burrow__mission-backdrop {
+  position: absolute;
+  z-index: 15;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgb(4 10 23 / 58%);
+  color: #f4fbff;
+  font: 700 .95rem/1.6 var(--al11-font-ui, system-ui, sans-serif);
+  text-align: center;
+  backdrop-filter: blur(4px);
+}
+
+.moonlit-burrow__status--error {
+  align-content: center;
+  gap: 12px;
+  background: rgb(4 10 23 / 88%);
+}
+
+.moonlit-burrow__status--error p {
+  margin: 0;
+}
+
+.moonlit-burrow__mission-backdrop {
+  z-index: 18;
+  background: rgb(3 8 19 / 72%);
+}
+
+.moonlit-burrow__mission-card {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: min(100%, 380px);
+  padding: clamp(18px, 5vw, 30px);
+  border: 1px solid rgb(97 223 245 / 78%);
+  border-radius: 22px;
+  background: linear-gradient(145deg, rgb(20 45 75 / 98%), rgb(8 17 35 / 98%));
+  box-shadow: 0 20px 60px rgb(0 0 0 / 56%), 0 0 26px rgb(97 223 245 / 17%);
+}
+
+.moonlit-burrow__mission-mark {
+  color: var(--burrow-gold);
+  font-size: 2.1rem;
+  text-shadow: 0 0 18px rgb(244 201 107 / 48%);
+}
+
+.moonlit-burrow__mission-card h2 {
+  margin: 0;
+  color: var(--burrow-glow);
+  font: 400 1.55rem/1.3 "Rakkas", var(--al11-font-display, system-ui, sans-serif);
+}
+
+.moonlit-burrow__mission-card p {
+  margin: 0 0 4px;
+  color: #f4fbff;
+  font: 600 .88rem/1.65 var(--al11-font-ui, system-ui, sans-serif);
+}
+
+.moonlit-burrow__action {
+  width: 100%;
+  min-height: 48px;
+  border-color: var(--burrow-cyan);
+  background: linear-gradient(105deg, #174565, #0d2949 60%, #17415a);
+  font-size: .92rem;
+}
+
+.moonlit-burrow__action--secondary {
+  border-color: rgb(244 201 107 / 50%);
+  background: rgb(9 20 40 / 86%);
+  color: #ffe6a7;
+}
+
+@media (max-height: 680px) and (orientation: portrait) {
+  .moonlit-burrow__content { grid-template-rows: auto auto minmax(190px, 1fr) auto; }
+  .moonlit-burrow__playfield { height: 58dvh; min-height: 205px; }
+  .moonlit-burrow__instructions { font-size: .68rem; }
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .moonlit-burrow { padding-block: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-bottom)); }
+  .moonlit-burrow__content {
+    width: min(100%, 1100px);
+    grid-template-columns: minmax(0, 1fr) minmax(170px, 280px);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    gap: 6px 14px;
+  }
+  .moonlit-burrow__header,
+  .moonlit-burrow__hint { grid-column: 1 / -1; }
+  .moonlit-burrow__header { min-height: 40px; }
+  .moonlit-burrow__back { min-height: 36px; padding-block: 5px; }
+  .moonlit-burrow__playfield {
+    grid-column: 1;
+    grid-row: 3 / 5;
+    width: 100%;
+    max-width: none;
+    height: min(68dvh, 430px);
+    max-height: 70dvh;
+    min-height: 190px;
+    align-self: center;
+  }
+  .moonlit-burrow__instructions { grid-column: 2; grid-row: 3; align-self: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moonlit-burrow__back,
+  .moonlit-burrow__action { transition: none; }
+}

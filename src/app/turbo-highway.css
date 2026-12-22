@@ -165,7 +165,8 @@
 .th-stage {
   position: relative;
   width: min(96vw, 460px);
-  height: clamp(360px, calc(var(--al11-viewport-height, 100vh) - 210px), 620px);
+  height: clamp(160px, calc(var(--al11-viewport-height, 100vh) - 190px), 620px);
+  min-height: 160px;
   border-radius: 22px;
   overflow: hidden;
   border: 1.5px solid rgb(103 232 249 / 32%);
@@ -309,7 +310,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 50px;
+  min-height: clamp(64px, 10vh, 76px);
   padding: 8px 14px;
   border: 1.5px solid rgb(45 212 191 / 46%);
   border-radius: 14px;
@@ -335,6 +336,41 @@
 @keyframes thPulse {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.07); }
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .th-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(200px, 280px);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    align-content: stretch;
+    align-items: stretch;
+    gap: 6px 14px;
+    padding-block: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-bottom));
+  }
+  .th-topbar,
+  .th-hud { grid-column: 1 / -1; width: min(100%, 1100px); }
+  .th-stage {
+    grid-column: 1;
+    grid-row: 3;
+    width: 100%;
+    max-width: none;
+    height: min(68dvh, 430px);
+    min-height: 0;
+    align-self: center;
+  }
+  .th-controls {
+    grid-column: 2;
+    grid-row: 3;
+    grid-template-columns: 1fr;
+    align-content: center;
+    align-self: center;
+    width: 100%;
+    max-width: 280px;
+    margin-inline: auto;
+    gap: 12px;
+  }
+  .th-steer-btn { min-height: clamp(60px, 16vh, 76px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

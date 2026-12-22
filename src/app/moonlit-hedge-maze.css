@@ -1,0 +1,274 @@
+.moonlit-hedge-maze {
+  --maze-night: #070d1b;
+  --maze-navy: #0b1830;
+  --maze-panel: #102746;
+  --maze-cyan: #61dff5;
+  --maze-glow: #b0f9ff;
+  --maze-gold: #f4c96b;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: var(--al11-viewport-height, 100vh);
+  min-height: 100dvh;
+  overflow: hidden;
+  padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  color: #f4fbff;
+  background: radial-gradient(ellipse at 50% 8%, #16355f 0%, var(--maze-navy) 42%, var(--maze-night) 82%, #050913 100%);
+  box-sizing: border-box;
+}
+
+.moonlit-hedge-maze,
+.moonlit-hedge-maze * {
+  box-sizing: border-box;
+}
+
+.moonlit-hedge-maze__content {
+  display: grid;
+  grid-template-rows: auto auto minmax(210px, 1fr) auto auto;
+  gap: clamp(6px, 1.1vh, 11px);
+  width: min(100%, 680px);
+  min-height: 0;
+  flex: 1;
+  margin: 0 auto;
+}
+
+.moonlit-hedge-maze__header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(7px, 2vw, 14px);
+  min-height: 46px;
+}
+
+.moonlit-hedge-maze__back,
+.moonlit-hedge-maze__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 8px 13px;
+  border: 1px solid rgb(97 223 245 / 62%);
+  border-radius: 12px;
+  background: linear-gradient(135deg, #143454, #0b1830);
+  color: #f4fbff;
+  font: 800 .86rem/1.2 var(--al11-font-ui, system-ui, sans-serif);
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: inset 0 1px rgb(255 255 255 / 12%), 0 0 14px rgb(97 223 245 / 12%);
+}
+
+.moonlit-hedge-maze__back:hover,
+.moonlit-hedge-maze__back:focus-visible,
+.moonlit-hedge-maze__action:hover,
+.moonlit-hedge-maze__action:focus-visible {
+  border-color: var(--maze-gold);
+  outline: 2px solid var(--maze-cyan);
+  outline-offset: 2px;
+}
+
+.moonlit-hedge-maze__title {
+  margin: 0;
+  color: #eafcff;
+  font: 400 clamp(1.15rem, 4.6vw, 2rem)/1.2 "Rakkas", var(--al11-font-display, system-ui, sans-serif);
+  text-align: center;
+  text-shadow: 0 0 18px rgb(97 223 245 / 36%);
+  white-space: nowrap;
+}
+
+.moonlit-hedge-maze__hint,
+.moonlit-hedge-maze__instructions {
+  margin: 0;
+  color: rgb(234 250 255 / 86%);
+  font: 600 .78rem/1.45 var(--al11-font-ui, system-ui, sans-serif);
+  text-align: center;
+}
+
+.moonlit-hedge-maze__playfield {
+  position: relative;
+  width: min(100%, 540px);
+  min-height: 0;
+  height: min(100%, 62dvh);
+  max-height: 62dvh;
+  margin: 0 auto;
+  align-self: center;
+  overflow: hidden;
+  border: 1px solid rgb(97 223 245 / 70%);
+  border-radius: clamp(16px, 4vw, 26px);
+  background: #071326;
+  box-shadow: 0 16px 44px rgb(0 0 0 / 42%), 0 0 24px rgb(97 223 245 / 14%), inset 0 0 28px rgb(97 223 245 / 8%);
+}
+
+.moonlit-hedge-maze__canvas,
+.moonlit-hedge-maze__canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.moonlit-hedge-maze__canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.moonlit-hedge-maze__canvas canvas:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -5px;
+}
+
+.moonlit-hedge-maze__status,
+.moonlit-hedge-maze__mission-backdrop {
+  position: absolute;
+  z-index: 15;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgb(4 10 23 / 58%);
+  color: #f4fbff;
+  font: 700 .95rem/1.6 var(--al11-font-ui, system-ui, sans-serif);
+  text-align: center;
+  backdrop-filter: blur(4px);
+}
+
+.moonlit-hedge-maze__status--error {
+  align-content: center;
+  gap: 12px;
+  background: rgb(4 10 23 / 88%);
+}
+
+.moonlit-hedge-maze__status--error p {
+  margin: 0;
+}
+
+.moonlit-hedge-maze__mission-backdrop {
+  z-index: 18;
+  background: rgb(3 8 19 / 72%);
+}
+
+.moonlit-hedge-maze__mission-card {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: min(100%, 380px);
+  padding: clamp(18px, 5vw, 30px);
+  border: 1px solid rgb(97 223 245 / 78%);
+  border-radius: 22px;
+  background: linear-gradient(145deg, rgb(20 45 75 / 98%), rgb(8 17 35 / 98%));
+  box-shadow: 0 20px 60px rgb(0 0 0 / 56%), 0 0 26px rgb(97 223 245 / 17%);
+}
+
+.moonlit-hedge-maze__mission-mark {
+  color: var(--maze-gold);
+  font-size: 2.1rem;
+  text-shadow: 0 0 18px rgb(244 201 107 / 48%);
+}
+
+.moonlit-hedge-maze__mission-card h2 {
+  margin: 0;
+  color: var(--maze-glow);
+  font: 400 1.5rem/1.3 "Rakkas", var(--al11-font-display, system-ui, sans-serif);
+  text-align: center;
+}
+
+.moonlit-hedge-maze__mission-card p {
+  margin: 0 0 4px;
+  color: #f4fbff;
+  font: 600 .88rem/1.65 var(--al11-font-ui, system-ui, sans-serif);
+  text-align: center;
+}
+
+.moonlit-hedge-maze__action {
+  width: 100%;
+  min-height: 48px;
+  border-color: var(--maze-cyan);
+  background: linear-gradient(105deg, #174565, #0d2949 60%, #17415a);
+  font-size: .92rem;
+}
+
+.moonlit-hedge-maze__action--secondary {
+  border-color: rgb(244 201 107 / 50%);
+  background: rgb(9 20 40 / 86%);
+  color: #ffe6a7;
+}
+
+.moonlit-hedge-maze__controls {
+  display: grid;
+  grid-template-areas: ". up ." "left down right";
+  grid-template-columns: repeat(3, minmax(68px, 76px));
+  grid-template-rows: repeat(2, minmax(64px, 72px));
+  justify-content: center;
+  gap: 8px;
+  direction: ltr;
+  width: min(100%, 252px);
+  margin: 0 auto;
+}
+
+.moonlit-hedge-maze__control {
+  min-width: 0;
+  border: 1px solid rgb(97 223 245 / 68%);
+  border-radius: 15px;
+  background: linear-gradient(145deg, rgb(20 47 76 / 96%), rgb(8 19 39 / 98%));
+  color: var(--maze-glow);
+  font: 900 1.65rem/1 var(--al11-font-ui, system-ui, sans-serif);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow: inset 0 1px rgb(255 255 255 / 14%), 0 4px 0 rgb(4 9 19 / 80%), 0 0 18px rgb(97 223 245 / 11%);
+}
+
+.moonlit-hedge-maze__control--up { grid-area: up; }
+.moonlit-hedge-maze__control--left { grid-area: left; }
+.moonlit-hedge-maze__control--down { grid-area: down; }
+.moonlit-hedge-maze__control--right { grid-area: right; }
+
+.moonlit-hedge-maze__control:active {
+  transform: translateY(2px);
+  filter: brightness(1.2);
+  box-shadow: inset 0 1px rgb(255 255 255 / 12%), 0 2px 0 rgb(4 9 19 / 80%);
+}
+
+.moonlit-hedge-maze__control:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+@media (max-height: 680px) and (orientation: portrait) {
+  .moonlit-hedge-maze__content { grid-template-rows: auto auto minmax(185px, 1fr) auto auto; }
+  .moonlit-hedge-maze__playfield { max-height: 54dvh; }
+  .moonlit-hedge-maze__instructions { font-size: .68rem; }
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .moonlit-hedge-maze { padding-block: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-bottom)); }
+  .moonlit-hedge-maze__content {
+    width: min(100%, 1100px);
+    grid-template-columns: minmax(0, 1fr) minmax(252px, 280px);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    gap: 6px 14px;
+  }
+  .moonlit-hedge-maze__header,
+  .moonlit-hedge-maze__hint { grid-column: 1 / -1; }
+  .moonlit-hedge-maze__header { min-height: 38px; }
+  .moonlit-hedge-maze__back { min-height: 34px; padding-block: 5px; }
+  .moonlit-hedge-maze__playfield {
+    grid-column: 1;
+    grid-row: 3 / 5;
+    width: 100%;
+    height: min(100%, 74dvh);
+    max-width: none;
+    max-height: 74dvh;
+    align-self: center;
+  }
+  .moonlit-hedge-maze__controls { grid-column: 2; grid-row: 3; align-self: end; }
+  .moonlit-hedge-maze__instructions { grid-column: 2; grid-row: 4; align-self: start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moonlit-hedge-maze__back,
+  .moonlit-hedge-maze__action,
+  .moonlit-hedge-maze__control { transition: none; }
+}

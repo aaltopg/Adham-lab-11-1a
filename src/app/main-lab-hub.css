@@ -353,6 +353,23 @@
   border-radius: 13px;
   background: linear-gradient(105deg, rgb(16 39 70 / 97%), rgb(11 24 48 / 97%) 60%, rgb(9 20 40 / 97%));
   box-shadow: 0 0 11px rgb(71 204 236 / 24%), 0 0 27px rgb(35 112 171 / 14%), inset 0 0 22px rgb(67 188 223 / 9%);
+  color: inherit;
+  font: inherit;
+  text-align: center;
+}
+
+.playground-challenge--launchable {
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.playground-challenge--launchable:hover,
+.playground-challenge--launchable:focus-visible {
+  border-color: var(--playground-gold);
+  outline: 2px solid var(--playground-cyan);
+  outline-offset: 4px;
 }
 
 .playground-challenge::before,

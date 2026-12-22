@@ -1,0 +1,287 @@
+.space-shooter {
+  --space-night: #070d1b;
+  --space-navy: #0b1830;
+  --space-panel: #102746;
+  --space-cyan: #61dff5;
+  --space-glow: #b0f9ff;
+  --space-gold: #f4c96b;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: var(--al11-viewport-height, 100vh);
+  min-height: 100dvh;
+  overflow: hidden;
+  padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  color: #f4fbff;
+  background: radial-gradient(ellipse at 50% 8%, #16355f 0%, var(--space-navy) 42%, var(--space-night) 82%, #050913 100%);
+  box-sizing: border-box;
+}
+
+.space-shooter,
+.space-shooter * {
+  box-sizing: border-box;
+}
+
+.space-shooter__content {
+  display: grid;
+  grid-template-rows: auto auto minmax(230px, 1fr) auto auto;
+  gap: clamp(6px, 1.2vh, 12px);
+  width: min(100%, 640px);
+  min-height: 0;
+  flex: 1;
+  margin: 0 auto;
+}
+
+.space-shooter__header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(6px, 2vw, 14px);
+  min-height: 48px;
+}
+
+.space-shooter__back,
+.space-shooter__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 8px 13px;
+  border: 1px solid rgb(97 223 245 / 62%);
+  border-radius: 12px;
+  background: linear-gradient(135deg, #143454, #0b1830);
+  color: #f4fbff;
+  font: 800 .86rem/1.2 var(--al11-font-ui, system-ui, sans-serif);
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: inset 0 1px rgb(255 255 255 / 12%), 0 0 14px rgb(97 223 245 / 12%);
+}
+
+.space-shooter__back:hover,
+.space-shooter__back:focus-visible,
+.space-shooter__action:hover,
+.space-shooter__action:focus-visible {
+  border-color: var(--space-gold);
+  outline: 2px solid var(--space-cyan);
+  outline-offset: 2px;
+}
+
+.space-shooter__title {
+  margin: 0;
+  color: #eafcff;
+  font: 400 clamp(1.2rem, 5vw, 2rem)/1.2 "Rakkas", var(--al11-font-display, system-ui, sans-serif);
+  text-align: center;
+  text-shadow: 0 0 18px rgb(97 223 245 / 36%);
+}
+
+.space-shooter__counter {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 82px;
+  padding: 5px 9px;
+  border: 1px solid rgb(97 223 245 / 48%);
+  border-radius: 11px;
+  background: rgb(8 19 38 / 84%);
+  color: #c8f8ff;
+  font: 700 .68rem/1.2 var(--al11-font-ui, system-ui, sans-serif);
+  white-space: nowrap;
+}
+
+.space-shooter__counter strong {
+  color: var(--space-gold);
+  font-size: .92rem;
+}
+
+.space-shooter__hint,
+.space-shooter__instructions {
+  margin: 0;
+  color: rgb(234 250 255 / 83%);
+  font: 600 .78rem/1.45 var(--al11-font-ui, system-ui, sans-serif);
+  text-align: center;
+}
+
+.space-shooter__playfield {
+  position: relative;
+  width: min(100%, 460px);
+  min-height: 0;
+  max-height: 68dvh;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid rgb(97 223 245 / 70%);
+  border-radius: clamp(16px, 4vw, 26px);
+  background: #071326;
+  box-shadow: 0 16px 44px rgb(0 0 0 / 42%), 0 0 24px rgb(97 223 245 / 14%), inset 0 0 28px rgb(97 223 245 / 8%);
+}
+
+.space-shooter__canvas,
+.space-shooter__canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.space-shooter__canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.space-shooter__status,
+.space-shooter__mission-backdrop {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgb(4 10 23 / 58%);
+  color: #f4fbff;
+  font: 700 .95rem/1.6 var(--al11-font-ui, system-ui, sans-serif);
+  text-align: center;
+  backdrop-filter: blur(4px);
+}
+
+.space-shooter__status--error {
+  align-content: center;
+  gap: 12px;
+  background: rgb(4 10 23 / 88%);
+}
+
+.space-shooter__status--error p {
+  margin: 0;
+}
+
+.space-shooter__mission-backdrop {
+  z-index: 8;
+  background: rgb(3 8 19 / 72%);
+}
+
+.space-shooter__mission-card {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: min(100%, 380px);
+  padding: clamp(18px, 5vw, 30px);
+  border: 1px solid rgb(97 223 245 / 78%);
+  border-radius: 22px;
+  background: linear-gradient(145deg, rgb(20 45 75 / 98%), rgb(8 17 35 / 98%));
+  box-shadow: 0 20px 60px rgb(0 0 0 / 56%), 0 0 26px rgb(97 223 245 / 17%);
+}
+
+.space-shooter__mission-mark {
+  color: var(--space-gold);
+  font-size: 2.1rem;
+  text-shadow: 0 0 18px rgb(244 201 107 / 48%);
+}
+
+.space-shooter__mission-card h2 {
+  margin: 0;
+  color: var(--space-glow);
+  font: 400 1.55rem/1.3 "Rakkas", var(--al11-font-display, system-ui, sans-serif);
+}
+
+.space-shooter__mission-card p {
+  margin: 0 0 4px;
+  color: #f4fbff;
+  font: 600 .88rem/1.65 var(--al11-font-ui, system-ui, sans-serif);
+}
+
+.space-shooter__action {
+  width: 100%;
+  min-height: 48px;
+  border-color: var(--space-cyan);
+  background: linear-gradient(105deg, #174565, #0d2949 60%, #17415a);
+  font-size: .92rem;
+}
+
+.space-shooter__action--secondary {
+  border-color: rgb(244 201 107 / 50%);
+  background: rgb(9 20 40 / 86%);
+  color: #ffe6a7;
+}
+
+.space-shooter__controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.35fr;
+  gap: 10px;
+  width: min(100%, 460px);
+  margin: 0 auto;
+}
+
+.space-shooter__control {
+  min-height: clamp(64px, 10vh, 76px);
+  border: 1px solid rgb(97 223 245 / 62%);
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgb(20 47 76 / 96%), rgb(8 19 39 / 98%));
+  color: var(--space-glow);
+  font: 900 1.35rem/1 var(--al11-font-ui, system-ui, sans-serif);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow: inset 0 1px rgb(255 255 255 / 14%), 0 5px 0 rgb(4 9 19 / 80%), 0 0 18px rgb(97 223 245 / 11%);
+}
+
+.space-shooter__control--fire {
+  border-color: rgb(244 201 107 / 78%);
+  color: var(--space-gold);
+  font-size: 1.6rem;
+  box-shadow: inset 0 1px rgb(255 255 255 / 14%), 0 5px 0 rgb(4 9 19 / 80%), 0 0 18px rgb(244 201 107 / 12%);
+}
+
+.space-shooter__control.is-pressed,
+.space-shooter__control:active {
+  transform: translateY(3px);
+  filter: brightness(1.22);
+  box-shadow: inset 0 1px rgb(255 255 255 / 12%), 0 2px 0 rgb(4 9 19 / 80%);
+}
+
+.space-shooter__control:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+@media (max-height: 680px) and (orientation: portrait) {
+  .space-shooter__content { grid-template-rows: auto auto minmax(190px, 1fr) auto auto; }
+  .space-shooter__playfield { max-height: 56dvh; }
+  .space-shooter__instructions { font-size: .68rem; }
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .space-shooter { padding-block: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-bottom)); }
+  .space-shooter__content {
+    width: min(100%, 1100px);
+    grid-template-columns: minmax(0, 1fr) minmax(250px, 300px);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    gap: 6px 14px;
+  }
+  .space-shooter__header,
+  .space-shooter__hint { grid-column: 1 / -1; }
+  .space-shooter__header { min-height: 40px; }
+  .space-shooter__back { min-height: 36px; padding-block: 5px; }
+  .space-shooter__playfield {
+    grid-column: 1;
+    grid-row: 3 / 5;
+    width: 100%;
+    max-width: none;
+    max-height: 70dvh;
+    align-self: center;
+  }
+  .space-shooter__controls {
+    grid-column: 2;
+    grid-row: 3;
+    grid-template-columns: 1fr 1fr;
+    align-self: end;
+    width: 100%;
+  }
+  .space-shooter__control { min-height: clamp(60px, 16vh, 76px); }
+  .space-shooter__control--fire { grid-column: 1 / -1; }
+  .space-shooter__instructions { grid-column: 2; grid-row: 4; align-self: start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .space-shooter__control { transition: none; }
+}
