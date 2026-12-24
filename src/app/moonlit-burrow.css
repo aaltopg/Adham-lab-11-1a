@@ -25,7 +25,7 @@
 
 .moonlit-burrow__content {
   display: grid;
-  grid-template-rows: auto auto minmax(230px, 1fr) auto;
+  grid-template-rows: auto minmax(230px, 1fr);
   gap: clamp(6px, 1.2vh, 12px);
   width: min(100%, 720px);
   min-height: 0;
@@ -94,6 +94,8 @@
 .moonlit-burrow__counter strong {
   color: var(--burrow-gold);
   font-size: .92rem;
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
 .moonlit-burrow__hint,
@@ -211,7 +213,7 @@
 }
 
 @media (max-height: 680px) and (orientation: portrait) {
-  .moonlit-burrow__content { grid-template-rows: auto auto minmax(190px, 1fr) auto; }
+  .moonlit-burrow__content { grid-template-rows: auto minmax(190px, 1fr); }
   .moonlit-burrow__playfield { height: 58dvh; min-height: 205px; }
   .moonlit-burrow__instructions { font-size: .68rem; }
 }

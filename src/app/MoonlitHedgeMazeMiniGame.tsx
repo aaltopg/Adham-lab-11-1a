@@ -3,6 +3,8 @@ import Phaser from "phaser";
 import { getGameViewport } from "../game/layout";
 import { MoonlitHedgeMazeScene } from "../game/scenes/MoonlitHedgeMazeScene";
 import type { MazeDirection } from "../game/moonlitMazeRules";
+import GameLoadingMessage from "./GameLoadingMessage";
+import FirstTimeGameTutorial from "./FirstTimeGameTutorial";
 import "./moonlit-hedge-maze.css";
 
 type Props = { onBack: () => void };
@@ -25,15 +27,14 @@ export default function MoonlitHedgeMazeMiniGame({ onBack }: Props) {
     const host = hostRef.current;
     if (!host) return;
     let active = true;
-    const scene = new MoonlitHedgeMazeScene();
-    sceneRef.current = scene;
-
-    const onReady = () => { if (active) setReady(true); };
+    const onReady = () => {
+      if (!active) return;
+      sceneRef.current = scene;
+      setReady(true);
+    };
     const onComplete = () => { if (active) setComplete(true); };
     const onAssetError = () => { if (active) setLoadError(true); };
-    scene.events.once("ready", onReady);
-    scene.events.once("complete", onComplete);
-    scene.events.on("asset-error", onAssetError);
+    const scene = new MoonlitHedgeMazeScene({ onReady, onComplete, onAssetError });
 
     const bounds = host.getBoundingClientRect();
     const viewport = getGameViewport(bounds.width || window.innerWidth, bounds.height || window.innerHeight);
@@ -68,9 +69,6 @@ export default function MoonlitHedgeMazeMiniGame({ onBack }: Props) {
 
     return () => {
       active = false;
-      scene.events.off("ready", onReady);
-      scene.events.off("complete", onComplete);
-      scene.events.off("asset-error", onAssetError);
       game?.destroy(true);
       if (sceneRef.current === scene) sceneRef.current = null;
     };
@@ -88,14 +86,15 @@ export default function MoonlitHedgeMazeMiniGame({ onBack }: Props) {
           <button type="button" className="moonlit-hedge-maze__back" onClick={onBack}>
             <span aria-hidden="true">←</span> الملعب
           </button>
-          <h1 className="moonlit-hedge-maze__title">بِسْكُوتُ الخُطُوطِ</h1>
+          <div className="moonlit-hedge-maze__heading">
+            <h1 className="moonlit-hedge-maze__title">بِسْكُوتُ الخُطُوطِ</h1>
+            <span className="moonlit-hedge-maze__level">المُسْتَوَى ١</span>
+          </div>
         </header>
-
-        <p className="moonlit-hedge-maze__hint">امشِ في الممرات خطوة خطوة لحد البوابة الذهبية.</p>
 
         <div className="moonlit-hedge-maze__playfield">
           <div className="moonlit-hedge-maze__canvas" ref={hostRef} />
-          {!ready && !loadError && <div className="moonlit-hedge-maze__status" role="status">جاري تجهيز المتاهة…</div>}
+          {!ready && !loadError && <div className="moonlit-hedge-maze__status" role="status"><GameLoadingMessage /></div>}
           {loadError && <div className="moonlit-hedge-maze__status moonlit-hedge-maze__status--error" role="alert">
             <p>تعذّر تحميل صورة دودو المحلية.</p>
             <button type="button" className="moonlit-hedge-maze__action" onClick={onBack}>العودة إلى الملعب</button>
@@ -111,7 +110,7 @@ export default function MoonlitHedgeMazeMiniGame({ onBack }: Props) {
           </div>}
         </div>
 
-        <nav className="moonlit-hedge-maze__controls" aria-label="أزرار الحركة">
+        {ready && <nav className="moonlit-hedge-maze__controls" aria-label="أزرار الحركة">
           {DIRECTIONS.map(({ direction, label, mark, position }) => (
             <button
               key={direction}
@@ -123,8 +122,8 @@ export default function MoonlitHedgeMazeMiniGame({ onBack }: Props) {
               {mark}
             </button>
           ))}
-        </nav>
-        <p className="moonlit-hedge-maze__instructions">كل ضغطة تحرّك دودو خطوة · تقدر كمان تستخدم الأسهم أو WASD.</p>
+        </nav>}
+        <FirstTimeGameTutorial gameId="moonlit-hedge-maze" title="بِسْكُوتُ الخُطُوطِ" instructions="كل ضغطة تحرّك دودو خطوة واحدة. استخدم الأسهم على الشاشة أو مفاتيح الأسهم وWASD للوصول إلى البوابة الذهبية." ready={ready} />
       </div>
     </section>
   );

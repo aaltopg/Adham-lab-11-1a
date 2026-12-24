@@ -9,15 +9,16 @@ vi.mock("../game/scenes/MoonlitHedgeMazeScene", () => ({
 import MoonlitHedgeMazeMiniGame from "./MoonlitHedgeMazeMiniGame";
 
 describe("MoonlitHedgeMazeMiniGame", () => {
-  it("renders the approved game title, touch controls, keyboard guidance and simple exit objective", () => {
+  it("shows the loading message and keeps gameplay controls unavailable before Phaser is ready", () => {
     const markup = renderToStaticMarkup(<MoonlitHedgeMazeMiniGame onBack={vi.fn()} />);
 
     expect(markup).toContain('data-stage="moonlit-hedge-maze-game"');
     expect(markup).toContain("بِسْكُوتُ الخُطُوطِ");
-    expect(markup).toContain("البوابة الذهبية");
-    expect(markup).toContain('aria-label="أزرار الحركة"');
-    expect(markup).toContain('aria-label="خطوة لأعلى"');
-    expect(markup).toContain("WASD");
+    expect(markup).toContain("جاري التحميــــــــــل ••••••");
+    expect(markup).toContain("الصبر مفتاح ١٣");
+    expect(markup).not.toContain('aria-label="أزرار الحركة"');
+    expect(markup).not.toContain('aria-label="خطوة لأعلى"');
+    expect(markup).not.toContain("WASD");
     expect(markup).not.toMatch(/game over|health|lives|credits/i);
   });
 });

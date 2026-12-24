@@ -562,7 +562,6 @@ export default function AnimatedMainMenuStage({
     setTurnAngle(profileAngle);
     setIsJumping(true);
     playJumpSfx();
-    showToast(isAr ? "شقلبة خلفية 360°!" : "360° Backflip!");
 
     if (typeof window !== "undefined") {
       const startTime = performance.now();
@@ -1327,8 +1326,8 @@ export default function AnimatedMainMenuStage({
                 tabIndex={0}
                 aria-label={
                   isAr
-                    ? "انقر على أدهم للشقلبة الخلفية 360 درجة، أو اسحبه يميناً أو يساراً لتدويره"
-                    : "Tap Adham to do a 360-degree backflip, or drag left or right to rotate"
+                    ? "أدهم، زاوية الحركة"
+                    : "Adham rotation angle"
                 }
                 aria-valuemin={0}
                 aria-valuemax={360}
@@ -1674,21 +1673,6 @@ export default function AnimatedMainMenuStage({
           </svg>
         )}
 
-        <div
-          className={`amm-rotate-badge${isDraggingChar || isJumping || roundedAngle !== 0 ? " amm-rotate-badge--active" : ""}`}
-          aria-live="off"
-        >
-          {isJumping
-            ? isAr
-              ? "↻ شقلبة 360°!"
-              : "↻ 360° Backflip!"
-            : isDraggingChar || roundedAngle !== 0
-              ? `⇄ ${roundedAngle}°`
-              : isAr
-                ? "انقر للشقلبة · ⇄ اسحب"
-                : "Tap to flip · ⇄ Drag"}
-        </div>
-
         <div className={`amm-toast${toast ? " amm-toast--show" : ""}`} role="status" aria-live="polite">
           {toast}
         </div>
@@ -1706,13 +1690,6 @@ export default function AnimatedMainMenuStage({
             {achievementSummary}
           </p>
         )}
-        <p className="amm-status-line">
-          {hasCheckpoint
-            ? playLabel
-            : isAr
-              ? "انقر على أدهم للشقلبة 360° أو اسحب للتدوير"
-              : "Tap Adham for a 360° backflip or drag to spin"}
-        </p>
         <span className="amm-signature">
           ENGINEERED WITH LOVE BY DAD. <span aria-hidden="true">♥</span>
         </span>

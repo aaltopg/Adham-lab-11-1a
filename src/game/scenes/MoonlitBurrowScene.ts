@@ -8,6 +8,14 @@ import {
 } from "../moonlitBurrowRules";
 
 type Point = { x: number; y: number };
+const HAND_MALLET_GRIP = { x: 12, y: -44 } as const;
+
+export type MoonlitBurrowCallbacks = {
+  onReady?: () => void;
+  onProgress?: (friendsHelped: number) => void;
+  onComplete?: () => void;
+  onAssetError?: (key: string) => void;
+};
 
 type Burrow = {
   x: number;
@@ -17,17 +25,14 @@ type Burrow = {
   friend: Phaser.GameObjects.Container;
 };
 
-const DODO_TEXTURE = "moonlit-burrow-dodo";
-
 export class MoonlitBurrowScene extends Phaser.Scene {
   private background!: Phaser.GameObjects.Graphics;
   private burrowBase!: Phaser.GameObjects.Graphics;
   private burrowFront!: Phaser.GameObjects.Graphics;
   private burrows: Burrow[] = [];
-  private dodo?: Phaser.GameObjects.Image;
+  private hand?: Phaser.GameObjects.Container;
   private mallet?: Phaser.GameObjects.Container;
   private resizeHandler?: (size: Phaser.Structs.Size) => void;
-  private loadErrorHandler?: (file: Phaser.Loader.File) => void;
   private activeBurrow = -1;
   private previousBurrow = -1;
   private friendsHelped = 0;
@@ -41,31 +46,40 @@ export class MoonlitBurrowScene extends Phaser.Scene {
   private readonly pointerHandler = (pointer: Phaser.Input.Pointer) => this.handlePointer(pointer);
   private readonly keyboardHandler = (event: KeyboardEvent) => this.handleKeyboard(event);
 
-  constructor() {
+  constructor(private readonly callbacks?: MoonlitBurrowCallbacks) {
     super("MoonlitBurrowScene");
-  }
-
-  preload() {
-    this.loadErrorHandler = (file: Phaser.Loader.File) => {
-      if (file.key === DODO_TEXTURE) this.events.emit("asset-error", file.key);
-    };
-    this.load.on("loaderror", this.loadErrorHandler);
-    this.load.image(DODO_TEXTURE, "/assets/adham-hero-optimized.png");
   }
 
   create() {
     const { width, height } = this.scale;
     this.lastWidth = width;
     this.lastHeight = height;
-    if (this.loadErrorHandler) this.load.off("loaderror", this.loadErrorHandler);
     this.reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
     this.background = this.add.graphics().setDepth(-100);
     this.burrowBase = this.add.graphics().setDepth(1);
     this.burrowFront = this.add.graphics().setDepth(7);
     this.createFriends();
-    this.dodo = this.add.image(0, 0, DODO_TEXTURE).setOrigin(0.5, 1).setDepth(10);
-    this.mallet = this.createMallet().setDepth(11);
+    this.hand = this.createHand().setDepth(10);
+    this.mallet = this.createMallet();
+    this.hand.add(this.mallet);
+    const grip = this.add.graphics();
+    grip.fillStyle(0xe7b38b, 1);
+    grip.lineStyle(2, 0x956147, 0.96);
+    grip.fillRoundedRect(-2, -50, 21, 10, 5);
+    grip.strokeRoundedRect(-2, -50, 21, 10, 5);
+    grip.fillRoundedRect(-4, -41, 23, 10, 5);
+    grip.strokeRoundedRect(-4, -41, 23, 10, 5);
+    grip.fillRoundedRect(-3, -32, 20, 9, 4.5);
+    grip.strokeRoundedRect(-3, -32, 20, 9, 4.5);
+    grip.fillStyle(0xf0c39a, 1);
+    grip.fillEllipse(15, -43, 17, 13);
+    grip.lineStyle(2, 0x956147, 0.96);
+    grip.strokeEllipse(15, -43, 17, 13);
+    grip.lineStyle(1, 0xb87c58, 0.8);
+    grip.lineBetween(1, -46, 10, -46);
+    grip.lineBetween(0, -37, 10, -37);
+    this.hand.add(grip);
     this.drawWorld(width, height);
 
     this.input.on("pointerdown", this.pointerHandler);
@@ -74,7 +88,6 @@ export class MoonlitBurrowScene extends Phaser.Scene {
     this.scale.on(Phaser.Scale.Events.RESIZE, this.resizeHandler);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       if (this.resizeHandler) this.scale.off(Phaser.Scale.Events.RESIZE, this.resizeHandler);
-      if (this.loadErrorHandler) this.load.off("loaderror", this.loadErrorHandler);
       this.input.off("pointerdown", this.pointerHandler);
       this.input.keyboard?.off("keydown", this.keyboardHandler);
       if (this.mallet) this.tweens.killTweensOf(this.mallet);
@@ -83,6 +96,7 @@ export class MoonlitBurrowScene extends Phaser.Scene {
 
     this.spawnFriend();
     this.events.emit("ready");
+    this.callbacks?.onReady?.();
   }
 
   update(_time: number, delta: number) {
@@ -107,10 +121,12 @@ export class MoonlitBurrowScene extends Phaser.Scene {
     this.activeBurrow = -1;
     this.friendsHelped += 1;
     this.events.emit("progress", this.friendsHelped);
+    this.callbacks?.onProgress?.(this.friendsHelped);
 
     if (isMoonlitBurrowComplete(this.friendsHelped)) {
       this.completed = true;
       this.events.emit("complete");
+      this.callbacks?.onComplete?.();
     } else {
       this.nextSpawnAt = this.elapsedMs + 220;
     }
@@ -131,6 +147,7 @@ export class MoonlitBurrowScene extends Phaser.Scene {
     this.nextSpawnAt = 0;
     this.activeUntil = 0;
     this.events.emit("progress", this.friendsHelped);
+    this.callbacks?.onProgress?.(this.friendsHelped);
     this.spawnFriend();
   }
 
@@ -171,20 +188,50 @@ export class MoonlitBurrowScene extends Phaser.Scene {
     return friend;
   }
 
+  private createHand(): Phaser.GameObjects.Container {
+    const hand = this.add.container(0, 0);
+    const art = this.add.graphics();
+
+    art.fillStyle(0x061321, 0.22);
+    art.fillEllipse(0, 3, 40, 8);
+
+    art.fillStyle(0xd6a078, 1);
+    art.lineStyle(2.5, 0x956147, 0.96);
+    art.fillRoundedRect(-12, -21, 24, 24, 10);
+    art.strokeRoundedRect(-12, -21, 24, 24, 10);
+
+    art.fillStyle(0xe5b58e, 1);
+    art.fillEllipse(-1, -35, 43, 41);
+    art.lineStyle(2.5, 0x956147, 0.96);
+    art.strokeEllipse(-1, -35, 43, 41);
+
+    art.fillStyle(0xe7b38b, 1);
+    art.fillRoundedRect(-16, -52, 31, 20, 8);
+    art.lineStyle(2, 0x956147, 0.9);
+    art.strokeRoundedRect(-16, -52, 31, 20, 8);
+    art.fillStyle(0xf0c39a, 1);
+    art.fillRoundedRect(-11, -55, 23, 11, 5);
+    art.lineStyle(1.5, 0xb87c58, 0.8);
+    art.strokeRoundedRect(-11, -55, 23, 11, 5);
+
+    hand.add(art);
+    return hand;
+  }
+
   private createMallet(): Phaser.GameObjects.Container {
     const mallet = this.add.container(0, 0);
     const art = this.add.graphics();
-    art.lineStyle(10, 0xb8874d, 1);
-    art.lineBetween(-17, 22, 17, -10);
+    art.lineStyle(9, 0xb8874d, 1);
+    art.lineBetween(0, 0, 30, -34);
     art.lineStyle(3, 0xffe2a1, 0.92);
-    art.lineBetween(-16, 21, 16, -9);
+    art.lineBetween(1, -1, 30, -34);
     art.fillStyle(0xe7b85f, 1);
     art.beginPath();
     for (let point = 0; point < 10; point++) {
       const angle = -Math.PI / 2 + point * Math.PI / 5;
       const radius = point % 2 === 0 ? 20 : 9;
-      const x = 20 + Math.cos(angle) * radius;
-      const y = -17 + Math.sin(angle) * radius;
+      const x = 36 + Math.cos(angle) * radius;
+      const y = -41 + Math.sin(angle) * radius;
       if (point === 0) art.moveTo(x, y); else art.lineTo(x, y);
     }
     art.closePath();
@@ -192,7 +239,7 @@ export class MoonlitBurrowScene extends Phaser.Scene {
     art.lineStyle(2, 0xfff0c8, 0.96);
     art.strokePath();
     art.fillStyle(0xfff1c4, 0.9);
-    art.fillCircle(20, -17, 4);
+    art.fillCircle(36, -41, 4);
     mallet.add(art);
     return mallet;
   }
@@ -284,15 +331,11 @@ export class MoonlitBurrowScene extends Phaser.Scene {
       front.strokePath();
     });
 
-    if (this.dodo) {
-      const avatarWidth = Math.max(58, Math.min(width * (portrait ? 0.19 : 0.16), height * 0.26, 104));
-      const avatarHeight = avatarWidth * (640 / 366);
-      this.dodo.setPosition(portrait ? width * 0.5 : width * 0.84, portrait ? height * 0.985 : height * 0.96);
-      this.dodo.setDisplaySize(avatarWidth, avatarHeight);
-    }
-    if (this.mallet) {
-      this.mallet.setPosition(portrait ? width * 0.68 : width * 0.84, portrait ? height * 0.83 : height * 0.76);
-      this.mallet.setScale(Math.max(0.68, Math.min(width / 540, height / 720, 1.1)));
+    if (this.hand) {
+      const handScale = Math.max(0.82, Math.min(width / 390, height / 780, 1.05));
+      this.hand.setPosition(portrait ? width * 0.5 : width * 0.84, portrait ? height * 0.985 : height * 0.96);
+      this.hand.setScale(handScale);
+      this.mallet?.setPosition(HAND_MALLET_GRIP.x, HAND_MALLET_GRIP.y).setScale(1).setRotation(0);
     }
   }
 
@@ -339,16 +382,20 @@ export class MoonlitBurrowScene extends Phaser.Scene {
   private animateMallet(x: number, y: number) {
     if (!this.mallet) return;
     this.tweens.killTweensOf(this.mallet);
-    this.mallet.setVisible(true).setRotation(0);
+    this.mallet.setPosition(HAND_MALLET_GRIP.x, HAND_MALLET_GRIP.y).setVisible(true).setRotation(0);
     if (this.reduceMotion) return;
+    const handScale = this.hand?.scaleX ?? 1;
+    const targetX = (x - (this.hand?.x ?? 0)) / handScale - 36;
+    const targetY = (y - (this.hand?.y ?? 0)) / handScale + 41;
     this.tweens.add({
       targets: this.mallet,
-      x,
-      y,
+      x: targetX,
+      y: targetY,
       rotation: -0.34,
       duration: 130,
       yoyo: true,
       ease: "Sine.Out",
+      onComplete: () => this.mallet?.setPosition(HAND_MALLET_GRIP.x, HAND_MALLET_GRIP.y).setRotation(0),
     });
   }
 

@@ -1,0 +1,38 @@
+.game-tutorial-backdrop {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  background: rgb(3 8 19 / 78%);
+  backdrop-filter: blur(8px);
+}
+
+.game-tutorial-card {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: min(100%, 420px);
+  padding: clamp(20px, 6vw, 32px);
+  border: 1px solid rgb(97 223 245 / 76%);
+  border-radius: 22px;
+  background: linear-gradient(145deg, #162b49, #091326 78%);
+  color: #f4fbff;
+  text-align: center;
+  box-shadow: 0 18px 60px rgb(0 0 0 / 54%), 0 0 28px rgb(97 223 245 / 17%), inset 0 1px rgb(255 255 255 / 12%);
+}
+
+.game-tutorial-card__mark { color: #f4c96b; font-size: 1.6rem; text-shadow: 0 0 18px rgb(244 201 107 / 55%); }
+.game-tutorial-card__eyebrow { margin: 0; color: #f4c96b; font-size: .82rem; font-weight: 800; }
+.game-tutorial-card h2 { margin: 0; color: #b0f9ff; font: 400 clamp(1.35rem, 5vw, 1.75rem)/1.25 "Rakkas", system-ui, sans-serif; }
+.game-tutorial-card__instructions { margin: 0 0 8px; font-size: 1rem; line-height: 1.75; }
+.game-tutorial-card__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; width: 100%; }
+.game-tutorial-card__actions button { min-height: 48px; padding: 9px 12px; border: 1px solid #61dff5; border-radius: 12px; color: #f4fbff; font: inherit; font-weight: 800; cursor: pointer; touch-action: manipulation; }
+.game-tutorial-card__start { background: linear-gradient(110deg, #164562, #0c314c); }
+.game-tutorial-card__skip { border-color: rgb(244 201 107 / 76%) !important; background: rgb(27 31 47 / 90%); color: #ffe6a7 !important; }
+.game-tutorial-card__actions button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+@media (max-width: 360px) {
+  .game-tutorial-card__actions { grid-template-columns: 1fr; }
+}

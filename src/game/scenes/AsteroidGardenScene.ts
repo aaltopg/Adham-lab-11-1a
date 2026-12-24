@@ -8,6 +8,12 @@ import {
 } from "../spaceShooterRules";
 
 export type AsteroidGardenControl = "left" | "right" | "fire";
+export type AsteroidGardenCallbacks = {
+  onReady?: () => void;
+  onProgress?: (targetsCleared: number) => void;
+  onComplete?: () => void;
+  onAssetError?: (key: string) => void;
+};
 
 type Star = { visual: Phaser.GameObjects.Arc; radius: number; speed: number };
 type Asteroid = {
@@ -22,22 +28,21 @@ type Asteroid = {
 };
 type EnergyShot = { visual: Phaser.GameObjects.Container; x: number; y: number; radius: number; speed: number };
 
-const DODO_TEXTURE = "asteroid-garden-dodo";
-
 export class AsteroidGardenScene extends Phaser.Scene {
   private background!: Phaser.GameObjects.Graphics;
   private player!: Phaser.GameObjects.Container;
   private stars: Star[] = [];
   private asteroids: Asteroid[] = [];
   private shots: EnergyShot[] = [];
-  private controls: Record<AsteroidGardenControl, boolean> = { left: false, right: false, fire: false };
+  private activePointerId: number | null = null;
+  private touchX = 0;
+  private touchY = 0;
   private leftKey?: Phaser.Input.Keyboard.Key;
   private rightKey?: Phaser.Input.Keyboard.Key;
   private aKey?: Phaser.Input.Keyboard.Key;
   private dKey?: Phaser.Input.Keyboard.Key;
   private fireKey?: Phaser.Input.Keyboard.Key;
   private resizeHandler?: (size: Phaser.Structs.Size) => void;
-  private loadErrorHandler?: (file: Phaser.Loader.File) => void;
   private targetsCleared = 0;
   private completed = false;
   private elapsedMs = 0;
@@ -46,23 +51,14 @@ export class AsteroidGardenScene extends Phaser.Scene {
   private lastHeight = 960;
   private reduceMotion = false;
 
-  constructor() {
+  constructor(private readonly callbacks?: AsteroidGardenCallbacks) {
     super("AsteroidGardenScene");
-  }
-
-  preload() {
-    this.loadErrorHandler = (file: Phaser.Loader.File) => {
-      if (file.key === DODO_TEXTURE) this.events.emit("asset-error", file.key);
-    };
-    this.load.on("loaderror", this.loadErrorHandler);
-    this.load.image(DODO_TEXTURE, "/assets/adham-hero-optimized.png");
   }
 
   create() {
     const { width, height } = this.scale;
     this.lastWidth = width;
     this.lastHeight = height;
-    if (this.loadErrorHandler) this.load.off("loaderror", this.loadErrorHandler);
     this.reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
     this.background = this.add.graphics().setDepth(-100);
@@ -87,22 +83,44 @@ export class AsteroidGardenScene extends Phaser.Scene {
       this.fireKey = keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
     }
 
+    this.input.on("pointerdown", this.onPointerDown);
+    this.input.on("pointermove", this.onPointerMove);
+    this.input.on("pointerup", this.onPointerUp);
+    this.input.on("pointerupoutside", this.onPointerUp);
+
     this.resizeHandler = (size) => this.handleResize(size.width, size.height);
     this.scale.on(Phaser.Scale.Events.RESIZE, this.resizeHandler);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       if (this.resizeHandler) this.scale.off(Phaser.Scale.Events.RESIZE, this.resizeHandler);
-      if (this.loadErrorHandler) this.load.off("loaderror", this.loadErrorHandler);
+      this.input.off("pointerdown", this.onPointerDown);
+      this.input.off("pointermove", this.onPointerMove);
+      this.input.off("pointerup", this.onPointerUp);
+      this.input.off("pointerupoutside", this.onPointerUp);
       this.clearControls();
     });
     this.events.emit("ready");
+    this.callbacks?.onReady?.();
   }
 
-  setControl(control: AsteroidGardenControl, pressed: boolean) {
-    this.controls[control] = pressed;
+  private onPointerDown = (pointer: Phaser.Input.Pointer) => {
+    if (pointer.button !== 0) return;
+    this.activePointerId = pointer.id;
+    this.touchX = pointer.worldX;
+    this.touchY = pointer.worldY;
+  };
+
+  private onPointerMove = (pointer: Phaser.Input.Pointer) => {
+    if (pointer.id !== this.activePointerId || !pointer.isDown) return;
+    this.touchX = pointer.worldX;
+    this.touchY = pointer.worldY;
+  };
+
+  private onPointerUp = (pointer: Phaser.Input.Pointer) => {
+    if (pointer.id === this.activePointerId) this.activePointerId = null;
   }
 
   clearControls() {
-    this.controls = { left: false, right: false, fire: false };
+    this.activePointerId = null;
   }
 
   resetMission() {
@@ -117,6 +135,7 @@ export class AsteroidGardenScene extends Phaser.Scene {
     this.shots = [];
     for (let index = 0; index < 4; index++) this.asteroids.push(this.createAsteroid(false));
     this.events.emit("progress", this.targetsCleared);
+    this.callbacks?.onProgress?.(this.targetsCleared);
   }
 
   update(_time: number, delta: number) {
@@ -126,12 +145,19 @@ export class AsteroidGardenScene extends Phaser.Scene {
     const width = this.scale.width;
     const height = this.scale.height;
 
-    const wantsLeft = this.controls.left || Boolean(this.leftKey?.isDown || this.aKey?.isDown);
-    const wantsRight = this.controls.right || Boolean(this.rightKey?.isDown || this.dKey?.isDown);
-    const moveDirection = Number(wantsRight) - Number(wantsLeft);
-    this.player.x = clampShipX(this.player.x + moveDirection * 300 * deltaSeconds, width, 58);
+    if (this.activePointerId !== null) {
+      this.player.setPosition(
+        clampShipX(this.touchX, width, 58),
+        Phaser.Math.Clamp(this.touchY, 72, Math.max(72, height - 72)),
+      );
+    } else {
+      const wantsLeft = Boolean(this.leftKey?.isDown || this.aKey?.isDown);
+      const wantsRight = Boolean(this.rightKey?.isDown || this.dKey?.isDown);
+      const moveDirection = Number(wantsRight) - Number(wantsLeft);
+      this.player.x = clampShipX(this.player.x + moveDirection * 300 * deltaSeconds, width, 58);
+    }
 
-    const wantsFire = this.controls.fire || Boolean(this.fireKey?.isDown);
+    const wantsFire = this.activePointerId !== null || Boolean(this.fireKey?.isDown);
     if (wantsFire && this.elapsedMs >= this.nextShotAt) {
       this.spawnShot();
       this.nextShotAt = this.elapsedMs + 190;
@@ -198,46 +224,122 @@ export class AsteroidGardenScene extends Phaser.Scene {
 
   private createPlayer(width: number, height: number): Phaser.GameObjects.Container {
     const ship = this.add.container(width / 2, height * 0.8).setDepth(12);
+
+    const exhaust = this.add.graphics();
+    exhaust.fillStyle(0x45d8ff, 0.78);
+    exhaust.fillTriangle(-20, 43, -13, 69, -7, 43);
+    exhaust.fillTriangle(7, 43, 13, 69, 20, 43);
+    exhaust.fillStyle(0xf4c96b, 0.9);
+    exhaust.fillTriangle(-15, 45, -13, 60, -10, 45);
+    exhaust.fillTriangle(10, 45, 13, 60, 15, 45);
+    ship.add(exhaust);
+
     const hull = this.add.graphics();
-    hull.fillStyle(0xe8f0f2, 0.98);
+    hull.fillStyle(0xeaf2f8, 1);
     hull.beginPath();
-    hull.moveTo(0, -66);
-    hull.lineTo(25, -28);
-    hull.lineTo(55, 6);
-    hull.lineTo(31, 23);
-    hull.lineTo(20, 49);
-    hull.lineTo(-20, 49);
-    hull.lineTo(-31, 23);
-    hull.lineTo(-55, 6);
-    hull.lineTo(-25, -28);
+    hull.moveTo(0, -76);
+    hull.lineTo(13, -42);
+    hull.lineTo(22, -18);
+    hull.lineTo(50, -2);
+    hull.lineTo(58, 17);
+    hull.lineTo(38, 14);
+    hull.lineTo(27, 33);
+    hull.lineTo(21, 51);
+    hull.lineTo(-21, 51);
+    hull.lineTo(-27, 33);
+    hull.lineTo(-38, 14);
+    hull.lineTo(-58, 17);
+    hull.lineTo(-50, -2);
+    hull.lineTo(-22, -18);
+    hull.lineTo(-13, -42);
     hull.closePath();
     hull.fillPath();
-    hull.lineStyle(3, 0x61dff5, 0.98);
+    hull.lineStyle(3, 0x58cdec, 1);
     hull.strokePath();
-    hull.fillStyle(0x17344d, 0.98);
-    hull.fillTriangle(-19, 11, 19, 11, 0, 39);
-    hull.fillStyle(0xf4c96b, 0.95);
-    hull.fillTriangle(-46, 9, -30, 15, -38, 21);
-    hull.fillTriangle(46, 9, 30, 15, 38, 21);
-    hull.fillStyle(0x61dff5, 0.9);
-    hull.fillRect(-14, 42, 8, 10);
-    hull.fillRect(6, 42, 8, 10);
     ship.add(hull);
 
-    if (this.textures.exists(DODO_TEXTURE)) {
-      const pilot = this.add.image(0, -25, DODO_TEXTURE)
-        .setCrop(0, 0, 366, 455)
-        .setDisplaySize(72, 90);
-      ship.add(pilot);
-    }
+    const wingPanels = this.add.graphics();
+    wingPanels.fillStyle(0x17334f, 1);
+    wingPanels.beginPath();
+    wingPanels.moveTo(-12, -29);
+    wingPanels.lineTo(-49, -3);
+    wingPanels.lineTo(-54, 11);
+    wingPanels.lineTo(-31, 8);
+    wingPanels.lineTo(-19, 25);
+    wingPanels.lineTo(-11, 10);
+    wingPanels.closePath();
+    wingPanels.fillPath();
+    wingPanels.lineStyle(1.5, 0x92eaff, 0.9);
+    wingPanels.strokePath();
+    wingPanels.beginPath();
+    wingPanels.moveTo(12, -29);
+    wingPanels.lineTo(49, -3);
+    wingPanels.lineTo(54, 11);
+    wingPanels.lineTo(31, 8);
+    wingPanels.lineTo(19, 25);
+    wingPanels.lineTo(11, 10);
+    wingPanels.closePath();
+    wingPanels.fillPath();
+    wingPanels.strokePath();
+    wingPanels.fillStyle(0x6dbbd4, 0.9);
+    wingPanels.fillTriangle(-45, 4, -33, 4, -39, 9);
+    wingPanels.fillTriangle(45, 4, 33, 4, 39, 9);
+    ship.add(wingPanels);
+
+    const fuselage = this.add.graphics();
+    fuselage.fillStyle(0x294967, 1);
+    fuselage.fillTriangle(-13, -43, 13, -43, 0, 42);
+    fuselage.fillStyle(0xb5edf6, 0.95);
+    fuselage.fillTriangle(0, -70, -5, -42, 0, -25);
+    fuselage.fillTriangle(0, -70, 5, -42, 0, -25);
+    fuselage.lineStyle(1.5, 0x71d9f0, 0.95);
+    fuselage.lineBetween(-11, -36, -3, -14);
+    fuselage.lineBetween(11, -36, 3, -14);
+    fuselage.fillStyle(0xf4c96b, 1);
+    fuselage.fillTriangle(0, -75, -4, -65, 4, -65);
+    fuselage.fillStyle(0x142a42, 1);
+    fuselage.fillRoundedRect(-21, 31, 13, 22, 4);
+    fuselage.fillRoundedRect(8, 31, 13, 22, 4);
+    fuselage.fillStyle(0x54dcff, 0.98);
+    fuselage.fillRoundedRect(-17, 35, 5, 17, 2);
+    fuselage.fillRoundedRect(12, 35, 5, 17, 2);
+    ship.add(fuselage);
+
+    const dShield = this.add.graphics();
+    dShield.fillStyle(0x0b2944, 0.98);
+    dShield.beginPath();
+    dShield.moveTo(0, -44);
+    dShield.lineTo(17, -37);
+    dShield.lineTo(15, -20);
+    dShield.lineTo(0, -10);
+    dShield.lineTo(-15, -20);
+    dShield.lineTo(-17, -37);
+    dShield.closePath();
+    dShield.fillPath();
+    dShield.lineStyle(2.5, 0xf4c96b, 1);
+    dShield.strokePath();
+    dShield.lineStyle(1, 0x73e3fb, 0.95);
+    dShield.lineBetween(-11, -36, -7, -40);
+    dShield.lineBetween(11, -36, 7, -40);
+    ship.add(dShield);
+
+    const letterD = this.add.text(0, -28, "D", {
+      fontFamily: "Georgia, Times New Roman, serif",
+      fontSize: "27px",
+      fontStyle: "bold",
+      color: "#ffda78",
+      stroke: "#08253d",
+      strokeThickness: 3,
+    }).setOrigin(0.5);
+    ship.add(letterD);
 
     const canopy = this.add.graphics();
-    canopy.fillStyle(0x0e3956, 0.18);
-    canopy.fillEllipse(0, -24, 84, 94);
-    canopy.lineStyle(2, 0xb0f9ff, 0.85);
-    canopy.strokeEllipse(0, -24, 84, 94);
-    canopy.lineStyle(1, 0xf4c96b, 0.7);
-    canopy.lineBetween(-28, 14, 28, 14);
+    canopy.fillStyle(0x0e3956, 0.12);
+    canopy.fillEllipse(0, -27, 48, 56);
+    canopy.lineStyle(2, 0xb0f9ff, 0.88);
+    canopy.strokeEllipse(0, -27, 48, 56);
+    canopy.lineStyle(1, 0xf4c96b, 0.78);
+    canopy.lineBetween(-17, -6, 17, -6);
     ship.add(canopy);
     return ship;
   }
@@ -320,11 +422,13 @@ export class AsteroidGardenScene extends Phaser.Scene {
         this.asteroids.splice(asteroidIndex, 1);
         this.targetsCleared += 1;
         this.events.emit("progress", this.targetsCleared);
+        this.callbacks?.onProgress?.(this.targetsCleared);
         this.showCrystalBurst(asteroid.x, asteroid.y);
         if (isAsteroidGardenComplete(this.targetsCleared)) {
           this.completed = true;
           this.clearControls();
           this.events.emit("complete");
+          this.callbacks?.onComplete?.();
           return;
         }
         this.asteroids.push(this.createAsteroid(true));

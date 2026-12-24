@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import FirstTimeGameTutorial from "./FirstTimeGameTutorial";
 import "./turbo-highway.css";
 
 export type HighwayTheme = "highway" | "canyon" | "city";
@@ -98,29 +99,29 @@ const THEME_META: Record<
   highway: {
     label: "الطريق السريع",
     english: "HIGHWAY",
-    bg: "#041d2c",
-    shoulder: "#0f766e",
-    asphalt: "#4c496e",
-    stripe: "#a5b4fc",
-    centerLine: "#facc15",
+    bg: "#07101f",
+    shoulder: "#123346",
+    asphalt: "#354154",
+    stripe: "#61dff5",
+    centerLine: "#f4c96b",
   },
   canyon: {
     label: "الوادي الصخري",
     english: "CANYON",
-    bg: "#261019",
-    shoulder: "#b45309",
-    asphalt: "#443d50",
-    stripe: "#fed7aa",
-    centerLine: "#fbbf24",
+    bg: "#0b1223",
+    shoulder: "#20394a",
+    asphalt: "#3a4354",
+    stripe: "#61dff5",
+    centerLine: "#f4c96b",
   },
   city: {
     label: "المدينة",
     english: "CITY",
-    bg: "#0a1428",
-    shoulder: "#0e7490",
-    asphalt: "#333952",
-    stripe: "#bae6fd",
-    centerLine: "#38bdf8",
+    bg: "#070e20",
+    shoulder: "#16384b",
+    asphalt: "#303e52",
+    stripe: "#8aeafa",
+    centerLine: "#f4c96b",
   },
 };
 
@@ -140,13 +141,13 @@ function makeSideProps(theme: HighwayTheme): SideProp[] {
     const y = (i * 88) % 900 - 120;
     if (theme === "highway") {
       const isHouse = i % 5 === 1;
-      const treeColors = ["#84cc16", "#f97316", "#14b8a6", "#22c55e", "#eab308"];
+      const treeColors = ["#16434c", "#1b5960", "#22535a", "#163e51", "#334f57"];
       props.push({
         side,
         kind: isHouse ? "house" : "tree",
         y,
         size: isHouse ? 46 : 24 + (i % 3) * 7,
-        color: isHouse ? "#7c3aed" : treeColors[i % treeColors.length],
+        color: isHouse ? "#174356" : treeColors[i % treeColors.length],
         offset: 14 + (i % 3) * 14,
       });
     } else if (theme === "canyon") {
@@ -156,12 +157,12 @@ function makeSideProps(theme: HighwayTheme): SideProp[] {
         kind: isCactus ? "cactus" : "rock",
         y,
         size: isCactus ? 22 + (i % 2) * 8 : 30 + (i % 3) * 10,
-        color: isCactus ? "#16a34a" : "#c2410c",
+        color: isCactus ? "#2e6f67" : "#394a5c",
         offset: 16 + (i % 3) * 16,
       });
     } else {
       const isHeli = i % 5 === 2;
-      const towerColors = ["#1e293b", "#312e81", "#0f766e", "#334155"];
+      const towerColors = ["#17283e", "#1b334b", "#174458", "#26384c"];
       props.push({
         side,
         kind: isHeli ? "helipad" : "tower",
@@ -292,7 +293,7 @@ function formatTime(seconds: number): string {
 
 export default function TurboHighwayMiniGame({
   initialTheme = "highway",
-  playerColor = "#22c55e",
+  playerColor = "#0b2140",
   carLabel,
   roundSeconds = ROUND_SECONDS,
   previewOnly = false,
@@ -403,6 +404,10 @@ export default function TurboHighwayMiniGame({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const driverImage = new Image();
+    driverImage.decoding = "async";
+    driverImage.src = "/assets/adham-hero-optimized.png";
+
     const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     let rafId = 0;
     let lastTime = performance.now();
@@ -462,10 +467,11 @@ export default function TurboHighwayMiniGame({
       }
 
       sim.laneCountDisplay += (sim.laneCount - sim.laneCountDisplay) * Math.min(1, dt * 4);
-      const laneW = Math.min(62, (w * 0.62) / sim.laneCountDisplay);
+      const laneW = Math.min(112, (w * 0.84) / sim.laneCountDisplay);
       const roadW = laneW * sim.laneCountDisplay;
-      const roadLeft = (w - roadW) / 2;
-      const shoulderW = 28;
+      const roadWidthAt = (y: number) => roadW * (0.74 + 0.26 * Math.max(0, Math.min(1, y / h)));
+      const roadLeftAt = (y: number) => (w - roadWidthAt(y)) / 2;
+      const shoulderW = Math.max(18, Math.min(32, w * 0.07));
 
       const baseSpeed = sim.phase === "playing" ? 265 + Math.min(140, sim.elapsed * 4) : 130;
       const speed = (reducedMotion ? baseSpeed * 0.5 : baseSpeed) * (sim.powerUp === "turbo" ? 1.65 : 1);
@@ -482,8 +488,8 @@ export default function TurboHighwayMiniGame({
       const targetNorm = laneToNorm(sim.playerLane, sim.laneCount);
       sim.prevXNorm = sim.playerXNorm;
       sim.playerXNorm += (targetNorm - sim.playerXNorm) * Math.min(1, dt * 13);
-      const playerX = w / 2 + sim.playerXNorm * (roadW / 2);
       const playerY = h * 0.74;
+      const playerX = w / 2 + sim.playerXNorm * (roadWidthAt(playerY) / 2);
 
       // Scroll roadside props
       for (const prop of sim.props) {
@@ -508,7 +514,7 @@ export default function TurboHighwayMiniGame({
             lane,
             y: -70,
             speedMul: isTruck ? 0.56 : 0.68,
-            color: isTruck ? "#f59e0b" : Math.random() < 0.5 ? "#3b82f6" : "#f43f5e",
+            color: isTruck ? "#687b8d" : Math.random() < 0.5 ? "#36556e" : "#4d6478",
           });
           sim.spawnTimer = Math.max(0.72, 1.35 - sim.elapsed * 0.012);
         }
@@ -552,7 +558,7 @@ export default function TurboHighwayMiniGame({
           if (ent.collected) continue;
           ent.y += speed * ent.speedMul * dt;
           const safeLane = Math.min(ent.lane, sim.laneCount - 1);
-          let ex = w / 2 + laneToNorm(safeLane, sim.laneCount) * (roadW / 2);
+          let ex = w / 2 + laneToNorm(safeLane, sim.laneCount) * (roadWidthAt(ent.y) / 2);
 
           // Magnet attracts nearby coins smoothly!
           if (ent.kind === "coin" && sim.powerUp === "magnet") {
@@ -674,35 +680,89 @@ export default function TurboHighwayMiniGame({
       ctx.save();
       ctx.translate(shakeX, 0);
 
-      // 1. Background field
+      // 1. Deep navy night field
       ctx.fillStyle = palette.bg;
       ctx.fillRect(-10, -10, w + 20, h + 20);
 
-      // 2. Grassy / sandy / city shoulders
+      const topLeft = roadLeftAt(0);
+      const topRight = topLeft + roadWidthAt(0);
+      const bottomLeft = roadLeftAt(h);
+      const bottomRight = bottomLeft + roadWidthAt(h);
+
+      // 2. Perspective shoulders and asphalt, matching the approved portrait preview
       ctx.fillStyle = palette.shoulder;
-      ctx.fillRect(roadLeft - shoulderW, 0, roadW + shoulderW * 2, h);
+      ctx.beginPath();
+      ctx.moveTo(topLeft - shoulderW, 0);
+      ctx.lineTo(topRight + shoulderW, 0);
+      ctx.lineTo(bottomRight + shoulderW, h);
+      ctx.lineTo(bottomLeft - shoulderW, h);
+      ctx.closePath();
+      ctx.fill();
 
-      // 3. Asphalt road surface
+      // Asphalt surface
       ctx.fillStyle = palette.asphalt;
-      ctx.fillRect(roadLeft, 0, roadW, h);
+      ctx.beginPath();
+      ctx.moveTo(topLeft, 0);
+      ctx.lineTo(topRight, 0);
+      ctx.lineTo(bottomRight, h);
+      ctx.lineTo(bottomLeft, h);
+      ctx.closePath();
+      ctx.fill();
 
-      // Road edge lines
-      ctx.fillStyle = "rgba(255,255,255,0.68)";
-      ctx.fillRect(roadLeft + 2, 0, 3, h);
-      ctx.fillRect(roadLeft + roadW - 5, 0, 3, h);
+      // Cyan edge rails and warm roadside studs
+      ctx.strokeStyle = "rgba(97,223,245,0.88)";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(topLeft + 2, 0);
+      ctx.lineTo(bottomLeft + 2, h);
+      ctx.moveTo(topRight - 2, 0);
+      ctx.lineTo(bottomRight - 2, h);
+      ctx.stroke();
+      for (let y = -76 + sim.roadOffset; y < h + 76; y += 76) {
+        const leftEdge = roadLeftAt(y);
+        const rightEdge = leftEdge + roadWidthAt(y);
+        for (const side of [-1, 1]) {
+          const studX = side < 0 ? leftEdge - shoulderW * 0.52 : rightEdge + shoulderW * 0.52;
+          ctx.fillStyle = "rgba(244,201,107,0.24)";
+          ctx.beginPath();
+          ctx.arc(studX, y, 7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#f4c96b";
+          ctx.beginPath();
+          ctx.arc(studX, y, 2.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
 
       // Lane markings (double yellow center when even lanes!)
       const lanesInt = Math.max(2, Math.round(sim.laneCountDisplay));
       for (let i = 1; i < lanesInt; i += 1) {
-        const lx = roadLeft + (roadW / lanesInt) * i;
+        const laneRatio = i / lanesInt;
+        const topX = topLeft + roadWidthAt(0) * laneRatio;
+        const bottomX = bottomLeft + roadWidthAt(h) * laneRatio;
         if (lanesInt % 2 === 0 && i === lanesInt / 2) {
-          ctx.fillStyle = palette.centerLine;
-          ctx.fillRect(lx - 1.5, 0, 3, h);
+          ctx.strokeStyle = palette.centerLine;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(topX, 0);
+          ctx.lineTo(bottomX, h);
+          ctx.stroke();
         } else {
-          ctx.fillStyle = palette.stripe;
-          ctx.globalAlpha = 0.55;
+          ctx.strokeStyle = palette.stripe;
+          ctx.lineWidth = 2.5;
+          ctx.globalAlpha = 0.78;
           for (let y = -64 + sim.roadOffset; y < h + 64; y += 64) {
-            ctx.fillRect(lx - 1.5, y, 3, 28);
+            const y2 = Math.min(h, y + 28);
+            const x1 = w / 2 + laneToNorm(i - 0.5, lanesInt) * (roadWidthAt(y) / 2);
+            const x2 = w / 2 + laneToNorm(i - 0.5, lanesInt) * (roadWidthAt(y2) / 2);
+            ctx.beginPath();
+            ctx.moveTo(x1 - 1.2, y);
+            ctx.lineTo(x1 + 1.2, y);
+            ctx.lineTo(x2 + 1.2, y2);
+            ctx.lineTo(x2 - 1.2, y2);
+            ctx.closePath();
+            ctx.fillStyle = palette.stripe;
+            ctx.fill();
           }
           ctx.globalAlpha = 1;
         }
@@ -712,8 +772,8 @@ export default function TurboHighwayMiniGame({
       for (const prop of sim.props) {
         const px =
           prop.side === "left"
-            ? roadLeft - shoulderW - prop.offset
-            : roadLeft + roadW + shoulderW + prop.offset;
+            ? roadLeftAt(prop.y) - shoulderW - prop.offset
+            : roadLeftAt(prop.y) + roadWidthAt(prop.y) + shoulderW + prop.offset;
 
         if (prop.kind === "tree") {
           ctx.fillStyle = "rgba(0,0,0,0.28)";
@@ -729,8 +789,8 @@ export default function TurboHighwayMiniGame({
           ctx.arc(px - prop.size * 0.25, prop.y - prop.size * 0.25, prop.size * 0.45, 0, Math.PI * 2);
           ctx.fill();
         } else if (prop.kind === "house") {
-          // Purple-roofed cozy house just like the screenshot!
-          ctx.fillStyle = "#fef08a";
+          // Quiet roadside house in the same midnight palette.
+          ctx.fillStyle = "#10283a";
           ctx.fillRect(px - 22, prop.y - 26, 44, 52);
           ctx.fillStyle = prop.color;
           ctx.beginPath();
@@ -740,7 +800,7 @@ export default function TurboHighwayMiniGame({
           ctx.lineTo(px - 24, prop.y + 8);
           ctx.closePath();
           ctx.fill();
-          ctx.fillStyle = "#1e293b";
+          ctx.fillStyle = "#f4c96b";
           ctx.fillRect(px - 12, prop.y + 13, 8, 8);
           ctx.fillRect(px + 4, prop.y + 13, 8, 8);
         } else if (prop.kind === "cactus") {
@@ -785,7 +845,7 @@ export default function TurboHighwayMiniGame({
       for (const ent of sim.entities) {
         if (ent.collected) continue;
         const safeLane = Math.min(ent.lane, sim.laneCount - 1);
-        const ex = w / 2 + laneToNorm(safeLane, sim.laneCount) * (roadW / 2);
+        const ex = w / 2 + laneToNorm(safeLane, sim.laneCount) * (roadWidthAt(ent.y) / 2);
 
         if (ent.kind === "coin") {
           ctx.fillStyle = "#f59e0b";
@@ -862,7 +922,7 @@ export default function TurboHighwayMiniGame({
         }
       }
 
-      // 6. Player's Sleek Neon Green Turbo Racer (exact screenshot vibe!)
+      // 6. Player's navy racer with Dodo visible in the cockpit
       const yaw = (sim.playerXNorm - sim.prevXNorm) * 2.2;
       ctx.save();
       ctx.translate(playerX, playerY);
@@ -884,37 +944,67 @@ export default function TurboHighwayMiniGame({
         ctx.setLineDash([]);
       }
 
-      // Twin animated blue thruster flames!
-      const flameLen = (sim.powerUp === "turbo" ? 28 : 16) + Math.sin(now * 0.04) * 5;
-      ctx.fillStyle = sim.powerUp === "turbo" ? "#fde047" : "#38bdf8";
+      // Soft exhaust glow
+      const flameLen = (sim.powerUp === "turbo" ? 24 : 13) + Math.sin(now * 0.04) * 4;
+      ctx.fillStyle = sim.powerUp === "turbo" ? "#f4c96b" : "#61dff5";
       ctx.beginPath();
-      ctx.moveTo(-9, 24);
-      ctx.lineTo(-4, 24 + flameLen);
-      ctx.lineTo(-1, 24);
-      ctx.moveTo(1, 24);
-      ctx.lineTo(4, 24 + flameLen);
-      ctx.lineTo(9, 24);
+      ctx.moveTo(-12, 30);
+      ctx.lineTo(-7, 30 + flameLen);
+      ctx.lineTo(-3, 30);
+      ctx.moveTo(3, 30);
+      ctx.lineTo(7, 30 + flameLen);
+      ctx.lineTo(12, 30);
       ctx.fill();
 
-      // Car body (uses selected Garage paint color when launched from Garage!)
-      ctx.fillStyle = sim.invulnTimer > 0 && Math.floor(now / 80) % 2 === 0 ? "#cbd5e1" : playerColorRef.current;
+      // Dark body with compact tires and the selected garage color as trim.
+      ctx.fillStyle = "#050c18";
+      ctx.fillRect(-23, -22, 6, 18);
+      ctx.fillRect(17, -22, 6, 18);
+      ctx.fillRect(-23, 13, 6, 18);
+      ctx.fillRect(17, 13, 6, 18);
+      ctx.fillStyle = sim.invulnTimer > 0 && Math.floor(now / 80) % 2 === 0 ? "#cbd5e1" : "#0b1d33";
       ctx.beginPath();
-      drawRoundRect(ctx, -15, -26, 30, 52, 10);
+      drawRoundRect(ctx, -19, -34, 38, 68, 12);
       ctx.fill();
+      ctx.strokeStyle = "rgba(97,223,245,0.86)";
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
 
-      // Cyan aerodynamic stripe & windshield
-      ctx.fillStyle = "#38bdf8";
+      // Cyan roofline and warm headlights
+      ctx.fillStyle = playerColorRef.current;
       ctx.beginPath();
-      drawRoundRect(ctx, -10, -11, 20, 18, 5);
+      drawRoundRect(ctx, -2.5, -28, 5, 54, 3);
       ctx.fill();
-      ctx.fillStyle = "#082f49";
-      ctx.beginPath();
-      drawRoundRect(ctx, -8, -7, 16, 12, 3);
-      ctx.fill();
+      ctx.fillStyle = "#f4c96b";
+      ctx.fillRect(-14, -31, 8, 3);
+      ctx.fillRect(6, -31, 8, 3);
 
-      // Spoiler
-      ctx.fillStyle = "#0284c7";
-      ctx.fillRect(-16, 19, 32, 6);
+      // Cockpit glass clips the existing local Dodo artwork; no external asset is loaded.
+      ctx.save();
+      ctx.beginPath();
+      drawRoundRect(ctx, -13, -23, 26, 30, 7);
+      ctx.fill();
+      ctx.clip();
+      ctx.fillStyle = "#102b43";
+      ctx.fillRect(-13, -23, 26, 30);
+      if (driverImage.complete && driverImage.naturalWidth > 0) {
+        ctx.drawImage(driverImage, 68, 10, 172, 188, -13, -25, 26, 34);
+      } else {
+        ctx.fillStyle = "#f4c96b";
+        ctx.beginPath();
+        ctx.arc(0, -10, 7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      ctx.strokeStyle = "#61dff5";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      drawRoundRect(ctx, -13, -23, 26, 30, 7);
+      ctx.stroke();
+
+      // Rear cyan trim
+      ctx.fillStyle = "#61dff5";
+      ctx.fillRect(-16, 28, 32, 3);
       ctx.restore();
 
       // 7. Particles
@@ -958,7 +1048,7 @@ export default function TurboHighwayMiniGame({
     <section
       className={`th-shell th-shell--${theme}`}
       dir="rtl"
-      aria-label="سباق الطريق السريع"
+      aria-label="سباق عفريت الأسفلت"
       data-stage="turbo-highway-game"
     >
       <header className="th-topbar">
@@ -976,6 +1066,8 @@ export default function TurboHighwayMiniGame({
             {soundEnabled ? "♫" : "✕"}
           </button>
         </div>
+
+        <h1 className="th-title">عِفْرِيتُ الأَسْفَلْتِ</h1>
 
         <div className="th-theme-tabs" role="group" aria-label="اختر خلفية الطريق">
           {(["highway", "canyon", "city"] as const).map((t) => (
@@ -1029,7 +1121,7 @@ export default function TurboHighwayMiniGame({
 
         {phase === "ready" && (
           <div className="th-overlay">
-            <h2>{carLabel ? `سباق ${carLabel}` : "سباق التيربو"}</h2>
+            <h2>{carLabel ? `سباق ${carLabel}` : "عِفْرِيتُ الأَسْفَلْتِ"}</h2>
             <p>
               اتنقل بين الحارات لتتفادى الشاحنات، اجمع العملات وصناديق التطوير السري في{" "}
               <strong>{themeMeta.label}</strong>!
@@ -1076,7 +1168,7 @@ export default function TurboHighwayMiniGame({
           disabled={phase !== "playing"}
           onClick={() => steer(1)}
         >
-          يمين →
+          <span aria-hidden="true">→</span>
         </button>
         <button
           type="button"
@@ -1085,9 +1177,16 @@ export default function TurboHighwayMiniGame({
           disabled={phase !== "playing"}
           onClick={() => steer(-1)}
         >
-          ← يسار
+          <span aria-hidden="true">←</span>
         </button>
       </div>
+      {!previewOnly && <FirstTimeGameTutorial
+        gameId="turbo-highway"
+        title="عِفْرِيتُ الأَسْفَلْتِ"
+        instructions="اسحب يمينًا أو يسارًا لتغيير الحارة، أو استخدم أزرار التوجيه والأسهم. اجمع العملات وتفادَ الشاحنات."
+        ready
+        onStart={startRace}
+      />}
     </section>
   );
 }

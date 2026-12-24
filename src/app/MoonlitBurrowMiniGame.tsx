@@ -3,6 +3,8 @@ import Phaser from "phaser";
 import { getGameViewport } from "../game/layout";
 import { MOONLIT_BURROW_TARGET_COUNT } from "../game/moonlitBurrowRules";
 import { MoonlitBurrowScene } from "../game/scenes/MoonlitBurrowScene";
+import GameLoadingMessage from "./GameLoadingMessage";
+import FirstTimeGameTutorial from "./FirstTimeGameTutorial";
 import "./moonlit-burrow.css";
 
 type Props = { onBack: () => void };
@@ -19,17 +21,15 @@ export default function MoonlitBurrowMiniGame({ onBack }: Props) {
     const host = hostRef.current;
     if (!host) return;
     let active = true;
-    const scene = new MoonlitBurrowScene();
-    sceneRef.current = scene;
-
-    const onReady = () => { if (active) setReady(true); };
+    const onReady = () => {
+      if (!active) return;
+      sceneRef.current = scene;
+      setReady(true);
+    };
     const onProgress = (count: number) => { if (active) setFriendsHelped(count); };
     const onComplete = () => { if (active) setComplete(true); };
     const onAssetError = () => { if (active) setLoadError(true); };
-    scene.events.once("ready", onReady);
-    scene.events.on("progress", onProgress);
-    scene.events.once("complete", onComplete);
-    scene.events.on("asset-error", onAssetError);
+    const scene = new MoonlitBurrowScene({ onReady, onProgress, onComplete, onAssetError });
 
     const bounds = host.getBoundingClientRect();
     const viewport = getGameViewport(bounds.width || window.innerWidth, bounds.height || window.innerHeight);
@@ -64,10 +64,6 @@ export default function MoonlitBurrowMiniGame({ onBack }: Props) {
 
     return () => {
       active = false;
-      scene.events.off("ready", onReady);
-      scene.events.off("progress", onProgress);
-      scene.events.off("complete", onComplete);
-      scene.events.off("asset-error", onAssetError);
       game?.destroy(true);
       if (sceneRef.current === scene) sceneRef.current = null;
     };
@@ -92,11 +88,9 @@ export default function MoonlitBurrowMiniGame({ onBack }: Props) {
           </div>
         </header>
 
-        <p className="moonlit-burrow__hint">المس الجحر الذي يظهر منه صديق صغير، وساعد عشرة أصدقاء على الاستيقاظ.</p>
-
         <div className="moonlit-burrow__playfield">
           <div className="moonlit-burrow__canvas" ref={hostRef} />
-          {!ready && !loadError && <div className="moonlit-burrow__status" role="status">جاري تجهيز حديقة الجحور…</div>}
+          {!ready && !loadError && <div className="moonlit-burrow__status" role="status"><GameLoadingMessage /></div>}
           {loadError && <div className="moonlit-burrow__status moonlit-burrow__status--error" role="alert">
             <p>تعذّر تحميل شخصية دودو من ملفات اللعبة المحلية.</p>
             <button type="button" className="moonlit-burrow__action" onClick={onBack}>العودة إلى الملعب</button>
@@ -112,7 +106,7 @@ export default function MoonlitBurrowMiniGame({ onBack }: Props) {
           </div>}
         </div>
 
-        <p className="moonlit-burrow__instructions">المس الجحر الصحيح أو استخدم أرقام لوحة المفاتيح 1–9.</p>
+        <FirstTimeGameTutorial gameId="moonlit-burrow" title="هُنَا وَلَا هُنَاكَ" instructions="المس الجحر الذي يظهر منه صديق صغير، أو استخدم أرقام لوحة المفاتيح من ١ إلى ٩ لمساعدتهم." ready={ready} />
       </div>
     </section>
   );
