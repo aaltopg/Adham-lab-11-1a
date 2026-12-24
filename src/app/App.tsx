@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { updateBestShards } from "../game/rules";
 import type { AdhamScene, AdhamSceneSnapshot } from "../game/scenes/AdhamScene";
 import { loadProgress, saveProgress, loadCheckpoint, saveCheckpoint, clearCheckpoint, subscribeCheckpoint, type GameProgress, type AdventureCheckpoint, type AdventureScreen } from "../storage/progress";
@@ -19,6 +19,9 @@ import { canOpenFamilyMessage, shouldClearAdventureCheckpointForPortal } from ".
 const PortalScreen = lazy(() => import("./PortalScreen"));
 import { useAdventureMusic } from "./useAdventureMusic";
 import MusicVolume from "./MusicVolume";
+import GameLoadingMessage from "./GameLoadingMessage";
+import FirstTimeGameTutorial from "./FirstTimeGameTutorial";
+import { AppBackStack } from "./AppBackStack";
 const CarGarage = lazy(() => import("./CarGarage"));
 const CreatorStudio = lazy(() => import("./CreatorStudio"));
 const CircuitPuzzleMiniGame = lazy(() => import("./CircuitPuzzleMiniGame"));
@@ -33,10 +36,11 @@ const EnchantedForestBoardGame = lazy(() => import("./EnchantedForestBoardGame")
 const SpaceShooterMiniGame = lazy(() => import("./SpaceShooterMiniGame"));
 const MoonlitBurrowMiniGame = lazy(() => import("./MoonlitBurrowMiniGame"));
 const MoonlitHedgeMazeMiniGame = lazy(() => import("./MoonlitHedgeMazeMiniGame"));
+const IcyTowerMiniGame = lazy(() => import("./IcyTowerMiniGame"));
 
 const EMPTY_PROGRESS: GameProgress = { bestShards: 0, completed: false };
 const ignoreStartNavigation = () => {};
-type PlaygroundIconName = "bros" | "space" | "here-there" | "asphalt" | "lines";
+type PlaygroundIconName = "bros" | "space" | "here-there" | "asphalt" | "lines" | "icy-tower";
 const playgroundChallenges: { name: string; icon: PlaygroundIconName }[] = [
   { name: "سُوبَر دُودُو بْروز", icon: "bros" },
   { name: "أَعْضَاءُ الفَضَاءِ", icon: "space" },
@@ -67,10 +71,14 @@ function PlaygroundChallengeIcon({ icon }: { icon: PlaygroundIconName }) {
       <g className="playground-icon__cyan"><path d="M17 20h62v56H17zM17 35h17v12h15V35h14v26h14M34 20v15m15-15v12m15-12v15M34 47v14h15v15m29-26H64m-15 0H34"/></g>
       <path className="playground-icon__gold" d="m48 12 5 5-5 5-5-5z"/><circle className="playground-icon__gold-fill" cx="70" cy="59" r="3.5"/>
     </>}
+    {icon === "icy-tower" && <>
+      <g className="playground-icon__cyan"><path d="M27 80V17h42v63M20 80h56M36 30h8m10 0h8M36 46h8m10 0h8M36 62h8m10 0h8M46 80V68h5v12"/></g>
+      <path className="playground-icon__gold" d="M76 15v10m-5-5h10m-8-3 6 6m0-6-6 6"/>
+    </>}
   </svg>;
 }
 
-type Screen = "intro" | "portals" | "playground" | "garage" | "studio" | "birthday" | "visual-vault" | "logic-core" | "gallery" | "highway-game" | "asphalt-game" | "roboti-game" | "forest-game" | "space-game" | "burrow-game" | "maze-game" | AdventureScreen;
+type Screen = "intro" | "portals" | "playground" | "garage" | "studio" | "birthday" | "visual-vault" | "logic-core" | "gallery" | "highway-game" | "asphalt-game" | "roboti-game" | "forest-game" | "space-game" | "burrow-game" | "maze-game" | "icy-tower-game" | AdventureScreen;
 type LockableScreenOrientation = ScreenOrientation & { lock?: (orientation: "portrait") => Promise<void> };
 
 function GameApp() {
@@ -103,6 +111,23 @@ function GameApp() {
   const [highwayTheme, setHighwayTheme] = useState<"highway" | "canyon" | "city">("highway");
   const [checkpoint, setCheckpoint] = useState<AdventureCheckpoint | null>(null);
   const [checkpointError, setCheckpointError] = useState(false);
+  const backStackRef = useRef(new AppBackStack<Screen, WelcomeStage>({ screen: "intro", welcomeStage: "start" }));
+
+  const handleAppBack = useCallback(() => {
+    const destination = backStackRef.current.back({ screen: "intro", welcomeStage: "start" });
+    if (!destination) return;
+    setScreen(destination.screen);
+    setWelcomeStage(destination.welcomeStage);
+  }, []);
+
+  useEffect(() => {
+    backStackRef.current.transition({ screen, welcomeStage });
+  }, [screen, welcomeStage]);
+
+  useEffect(() => {
+    document.addEventListener("adhamlabbackbutton", handleAppBack);
+    return () => document.removeEventListener("adhamlabbackbutton", handleAppBack);
+  }, [handleAppBack]);
 
   useEffect(() => {
     const syncFullscreen = () => {
@@ -113,6 +138,11 @@ function GameApp() {
     document.addEventListener("fullscreenchange", syncFullscreen);
     return () => document.removeEventListener("fullscreenchange", syncFullscreen);
   }, []);
+
+  useEffect(() => {
+    music.start();
+    return () => music.stop();
+  }, [music.start, music.stop]);
 
   useEffect(() => {
     if (welcomeStage !== "birthday") return;
@@ -207,6 +237,7 @@ function GameApp() {
       screen === "space-game" ||
       screen === "burrow-game" ||
       screen === "maze-game" ||
+      screen === "icy-tower-game" ||
       screen === "garage" ||
       screen === "studio" ||
       screen === "birthday" ||
@@ -387,6 +418,7 @@ function GameApp() {
   };
 
   const returnToMainMenu = () => {
+    backStackRef.current.reset({ screen: "intro", welcomeStage: "menu" });
     setWelcomeStage("menu");
     setScreen("intro");
   };
@@ -395,18 +427,15 @@ function GameApp() {
     if (!Number.isInteger(chapter) || chapter < 0 || chapter > 3) return;
     if (chapter === 3) {
       if (!canOpenFamilyMessage(checkpoint)) return;
-      music.stop();
       setScreen("ending");
       return;
     }
-    if (chapter === 0) music.start();
-    else music.stop();
+    music.start();
     setPortalInitial(chapter as PortalIndex);
     setScreen("portals");
   };
 
   const openPortals = () => {
-    music.stop();
     setPortalInitial(null);
     setScreen("portals");
   };
@@ -421,8 +450,6 @@ function GameApp() {
     setCheckpoint(null);
     setCheckpointError(false);
     void clearCheckpoint().catch(() => setCheckpointError(true));
-    if (index === 0) music.start();
-    else music.stop();
     pendingSceneSnapshotRef.current = undefined;
     setSceneSnapshot(undefined);
     setShards(0);
@@ -456,19 +483,17 @@ function GameApp() {
     );
   };
 
-  useEffect(() => {
-    if (screen !== "portals" && screen !== "playing" && screen !== "mini-game") music.stop();
-  }, [screen]);
+  const returnsToPlayground = screen === "playing" || screen === "mini-game" || screen === "icy-tower-game";
 
-  return <main className={screen === "intro" || screen === "playground" ? "hub-shell" : "shell"} onClickCapture={(event) => {
+  return <main className={(screen === "intro" || screen === "playground" ? "hub-shell" : "shell") + (screen === "playing" ? " shell--gameplay" : "")} onClickCapture={(event) => {
     const target = event.target as Element;
     const button = target.closest("button");
     if (button && !button.disabled && !button.hasAttribute("data-sound-toggle")) sound.play("tap");
   }}>
-    {! ["intro", "portals", "playground", "space-game", "burrow-game", "maze-game", "garage", "studio", "birthday", "visual-vault", "logic-core", "gallery", "highway-game", "asphalt-game", "roboti-game", "forest-game"].includes(screen) && <header className="topbar">
+    {! ["intro", "portals", "playground", "space-game", "burrow-game", "maze-game", "icy-tower-game", "garage", "studio", "birthday", "visual-vault", "logic-core", "gallery", "highway-game", "asphalt-game", "roboti-game", "forest-game"].includes(screen) && <header className="topbar">
       <div><span className="eyebrow">A BIRTHDAY QUEST</span><h1>ADHAM <b>LAB 11</b></h1></div>
       <div className="header-actions">
-        <button className="fullscreen-toggle" onClick={() => setScreen("intro")} aria-label="العودة للقائمة الرئيسية">⌂ القائمة</button>
+        <button className="fullscreen-toggle" onClick={handleAppBack} aria-label={returnsToPlayground ? "العودة للملعب" : "العودة للقائمة الرئيسية"}>{returnsToPlayground ? "↩ الملعب" : "⌂ القائمة"}</button>
         <button className="fullscreen-toggle" data-sound-toggle onClick={sound.toggle} aria-pressed={sound.enabled} aria-label={sound.enabled ? "إيقاف الصوت" : "تشغيل الصوت"}>{sound.enabled ? "♪ الصوت" : "♪ صامت"}</button>
         {(screen === "playing" || screen === "mini-game") && <button className="fullscreen-toggle" onClick={music.toggle} aria-pressed={music.enabled}>{music.enabled ? "♫ الموسيقى" : "♫ مكتومة"}</button>}
         {(screen === "playing" || screen === "mini-game") && <MusicVolume value={music.volume} onChange={music.changeVolume} />}
@@ -476,7 +501,7 @@ function GameApp() {
       </div>
       {screen === "playing" && <div className="score"><span>MUSHROOMS</span><strong>{shards.toString().padStart(2, "0")} <img src="/assets/super-dodo-mushroom.svg" alt="" aria-hidden="true" style={{ width: 26, height: 26, objectFit: "contain", verticalAlign: "middle" }} /></strong></div>}
     </header>}
-    {screen !== "intro" && screen !== "portals" && screen !== "playground" && screen !== "space-game" && screen !== "burrow-game" && screen !== "maze-game" && screen !== "garage" && screen !== "studio" && screen !== "birthday" && screen !== "visual-vault" && screen !== "logic-core" && screen !== "gallery" && screen !== "highway-game" && screen !== "asphalt-game" && screen !== "roboti-game" && screen !== "forest-game" && <ChapterProgress screen={screen} />}
+    {screen !== "intro" && screen !== "portals" && screen !== "playground" && screen !== "playing" && screen !== "space-game" && screen !== "burrow-game" && screen !== "maze-game" && screen !== "icy-tower-game" && screen !== "garage" && screen !== "studio" && screen !== "birthday" && screen !== "visual-vault" && screen !== "logic-core" && screen !== "gallery" && screen !== "highway-game" && screen !== "asphalt-game" && screen !== "roboti-game" && screen !== "forest-game" && <ChapterProgress screen={screen} />}
     {fullscreenMessage && <p className="fullscreen-message" role="status" dir="rtl">{fullscreenMessage}</p>}
     {screen === "intro" && welcomeStage === "start" && <AnimatedMainMenuStage
       language={startLanguage}
@@ -498,7 +523,7 @@ function GameApp() {
       storeLabel="STORE"
       achievementsLabel="ACHIEVEMENTS"
       comingSoonLabel="COMING SOON"
-      onPlay={() => setWelcomeStage("birthday")}
+      onPlay={() => { music.start(); sound.playFireworks(); setWelcomeStage("birthday"); }}
       onColorForge={ignoreStartNavigation}
       onGallery={ignoreStartNavigation}
       onLab={ignoreStartNavigation}
@@ -513,7 +538,7 @@ function GameApp() {
       stage={welcomeStage}
       onStart={() => setWelcomeStage("birthday")}
       onLibrary={openPortals}
-      onPlayground={() => { music.stop(); setScreen("playground"); }}
+      onPlayground={() => { music.start(); setScreen("playground"); }}
       onGarage={() => setScreen("garage")}
       onStudio={() => setScreen("studio")}
     />}
@@ -522,7 +547,7 @@ function GameApp() {
         <header className="playground-screen__header"><h1>الملعب</h1></header>
         <ol className="playground-challenge-list" aria-label="التحديات">
           {playgroundChallenges.map((challenge) => <li className="playground-challenge-item" key={challenge.name}>
-          {challenge.icon === "bros" ? <button type="button" className="playground-challenge playground-challenge--launchable" onClick={() => setScreen("playing")} aria-label={`ابدأ ${challenge.name}`}>
+          {challenge.icon === "bros" ? <button type="button" className="playground-challenge playground-challenge--launchable" onClick={() => setScreen("icy-tower-game")} aria-label={`ابدأ ${challenge.name}`}>
               <span className="playground-challenge__icon" aria-hidden="true"><PlaygroundChallengeIcon icon={challenge.icon} /></span>
               <span className="playground-challenge__label">{challenge.name}</span>
               <span className="playground-challenge__arrow" aria-hidden="true">←</span>
@@ -549,20 +574,19 @@ function GameApp() {
             </div>}
           </li>)}
         </ol>
-        <button type="button" className="playground-back" onClick={() => setScreen("intro")}>← القائمة الرئيسية</button>
+        <button type="button" className="playground-back" onClick={handleAppBack}>← القائمة الرئيسية</button>
       </div>
     </section>}
-    {screen === "portals" && <LazyFeature><PortalScreen initial={portalInitial} onBack={() => { music.stop(); setScreen("intro"); }} onEnter={enterPortal}
-      onMissionChange={index => { if (index === 0) music.start(); else music.stop(); }}
+    {screen === "portals" && <LazyFeature><PortalScreen initial={portalInitial} onBack={() => { music.start(); handleAppBack(); }} onEnter={enterPortal} onMissionChange={() => music.start()}
       musicEnabled={music.enabled} onMusicToggle={music.toggle} musicVolume={music.volume} onMusicVolumeChange={music.changeVolume}
       libraryOnly hasAdventureProgress={Boolean(checkpoint)} onResumeAdventure={resumeAdventure} onClearAdventureProgress={clearAdventureProgress} /></LazyFeature>}
-    {screen === "garage" && <LazyFeature><CarGarage onBack={() => setScreen("intro")} /></LazyFeature>}
-    {screen === "studio" && <LazyFeature><CreatorStudio onBack={() => setScreen("intro")} /></LazyFeature>}
-    {screen === "birthday" && <LazyFeature><BirthdayStage onBack={() => setScreen("intro")} /></LazyFeature>}
-    {screen === "visual-vault" && <LazyFeature><VisualVaultStage onBack={() => setScreen("intro")} onSoundEvent={sound.play} /></LazyFeature>}
-    {screen === "logic-core" && <LazyFeature><LogicCoreStage onBack={() => setScreen("intro")} onSoundEvent={sound.play} /></LazyFeature>}
+    {screen === "garage" && <LazyFeature><CarGarage onBack={handleAppBack} /></LazyFeature>}
+    {screen === "studio" && <LazyFeature><CreatorStudio onBack={handleAppBack} /></LazyFeature>}
+    {screen === "birthday" && <LazyFeature><BirthdayStage onBack={handleAppBack} /></LazyFeature>}
+    {screen === "visual-vault" && <LazyFeature><VisualVaultStage onBack={handleAppBack} onSoundEvent={sound.play} /></LazyFeature>}
+    {screen === "logic-core" && <LazyFeature><LogicCoreStage onBack={handleAppBack} onSoundEvent={sound.play} /></LazyFeature>}
     {screen === "gallery" && <LazyFeature><InventionGalleryStage
-      onBack={() => setScreen("intro")}
+      onBack={handleAppBack}
       onVisualVault={() => setScreen("visual-vault")}
       onLogicCore={() => setScreen("logic-core")}
       onGarage={() => setScreen("garage")}
@@ -570,12 +594,13 @@ function GameApp() {
       onBirthday={() => setScreen("birthday")}
       onPortals={openPortals}
     /></LazyFeature>}
-    {screen === "space-game" && <LazyFeature><SpaceShooterMiniGame onBack={() => setScreen("playground")} /></LazyFeature>}
-    {screen === "burrow-game" && <LazyFeature><MoonlitBurrowMiniGame onBack={() => setScreen("playground")} /></LazyFeature>}
-    {screen === "maze-game" && <LazyFeature><MoonlitHedgeMazeMiniGame onBack={() => setScreen("playground")} /></LazyFeature>}
+    {screen === "space-game" && <LazyFeature><SpaceShooterMiniGame onBack={handleAppBack} /></LazyFeature>}
+    {screen === "burrow-game" && <LazyFeature><MoonlitBurrowMiniGame onBack={handleAppBack} /></LazyFeature>}
+    {screen === "maze-game" && <LazyFeature><MoonlitHedgeMazeMiniGame onBack={handleAppBack} /></LazyFeature>}
+    {screen === "icy-tower-game" && <LazyFeature><IcyTowerMiniGame onBack={handleAppBack} /></LazyFeature>}
     {checkpointError && <p className="fullscreen-message" role="status" dir="rtl">تعذر حفظ المرحلة على هذا الجهاز. تقدر تكمّل اللعب الآن.</p>}
     {screen === "story" && <section className="story-card" dir="rtl"><span className="eyebrow">ADHAM LAB 11 · حكايتك</span><SceneBackdrop scene={storyNode.id === "shared" ? "wadi" : "lab"} /><h2>{storyNode.title}</h2><p>{storyNode.dialogue}</p>{storyNode.id === "shared" && strengthBadge && <div className="strength-badge" role="status">✦ شارة قوتك: {strengthBadge}</div>}{storyNode.choices?.length ? <div className="story-choices">{storyNode.choices.map((choice) => <button className="story-action" key={choice.id} onClick={() => continueStory(choice.id)}>{choice.label}</button>)}</div> : <button className="story-action" onClick={() => continueStory()}>كمّل المغامرة</button>}</section>}
-    <section className={`game-frame ${screen === "playing" ? "active" : "inactive"}`} aria-label="Playable game area" aria-hidden={screen !== "playing"}><div className="game-host" ref={hostRef} /><div className="loading" hidden={ready || gameLoadError}>INITIALIZING THE LAB…</div>{gameLoadError && screen === "playing" && <div className="loading game-error" role="alert" dir="rtl"><p>تعذر تحميل اللعبة. جرّب مرة أخرى.</p><button className="story-action" onClick={() => setGameAttempt((attempt) => attempt + 1)}>حاول مجددًا</button></div>}</section>
+    <section className={`game-frame ${screen === "playing" ? "active" : "inactive"}`} aria-label="Playable game area" aria-hidden={screen !== "playing"}><div className="game-host" ref={hostRef} /><div className="loading" hidden={ready || gameLoadError}><GameLoadingMessage /></div>{gameLoadError && screen === "playing" && <div className="loading game-error" role="alert" dir="rtl"><p>تعذر تحميل اللعبة. جرّب مرة أخرى.</p><button className="story-action" onClick={() => setGameAttempt((attempt) => attempt + 1)}>حاول مجددًا</button></div>}</section>
     {screen === "mini-game" && <LazyFeature><PatternMiniGame onComplete={() => setScreen("circuit-game")} /></LazyFeature>}
     {screen === "circuit-game" && <LazyFeature><CircuitPuzzleMiniGame onComplete={() => openChapter(1)} /></LazyFeature>}
     {screen === "wind-intro" && <section className="story-card" dir="rtl"><span className="eyebrow">المرحلة الثانية · ممر الرياح</span><SceneBackdrop scene="wind" /><h2>طريقان بين صخور الوادي</h2><p>خلف البوابة لقى أدهم ممر الرياح. راقب اتجاه شرائط الضوء، أو جرّب دفعة هواء صغيرة. في الطريقين هتوجّه الطائرة عبر أربع حلقات.</p><div className="story-choices"><button className="story-action" onClick={() => { setWindRoute("watch"); setScreen("wind-game"); }}>أراقب اتجاه الريح</button><button className="story-action" onClick={() => { setWindRoute("gust"); setScreen("wind-game"); }}>أجرّب دفعة هواء صغيرة</button></div></section>}
@@ -585,12 +610,13 @@ function GameApp() {
     {screen === "memory-game" && <LazyFeature><SequenceMiniGame onComplete={() => setScreen("ending")} /></LazyFeature>}
     {screen === "ending" && <section className="story-card ending-card" dir="rtl"><img className="hero-portrait ending-portrait" src="/assets/adham-home-portrait.png" alt="أدهم بعد انتهاء المغامرة" /><span className="eyebrow">مهمتك خلصت… وحكايتك مستمرة</span><h2>إحنا فخورين بيك يا أدهم</h2>{strengthBadge && <div className="strength-badge ending-badge">رحلتك أظهرت {strengthBadge}</div>}<p>بنحبك في كل وقت، سواء كسبت أو خسرت، نجحت أو أخفقت. حبنا ليك دايمًا ومن غير أي شروط.</p><span>بابا وماما ❤️</span><button className="story-action restart-action" onClick={returnToMainMenu}>العودة للقائمة</button></section>}
     {screen === "playing" && <section className="hud"><div><span>PERSONAL BEST</span><strong>{progress.bestShards} / 10</strong></div><div><span>LEVEL STATUS</span><strong>{progress.completed ? "GATE OPENED" : "COLLECT 10 MUSHROOMS"}</strong></div><div><span>SAVE STATUS</span><strong>{saveAvailable ? "LOCAL SAVE READY" : "SAVE PENDING"}</strong>{retryAvailable && <button className="retry-save" onClick={retrySave}>RETRY SAVE</button>}</div></section>}
-    {screen === "playing" && <TouchControls onHold={hold} />}
-    {screen === "highway-game" && <LazyFeature><TurboHighwayMiniGame initialTheme={highwayTheme} onBack={() => setScreen("portals")} /></LazyFeature>}
-    {screen === "asphalt-game" && <LazyFeature><TurboHighwayMiniGame initialTheme="highway" onBack={() => setScreen("playground")} /></LazyFeature>}
-    {screen === "roboti-game" && <LazyFeature><RobotiBoardGame onBack={() => setScreen("portals")} /></LazyFeature>}
-    {screen === "forest-game" && <LazyFeature><EnchantedForestBoardGame onBack={() => setScreen("portals")} /></LazyFeature>}
-    {! ["intro", "portals", "playground", "space-game", "burrow-game", "maze-game", "garage", "studio", "birthday", "visual-vault", "logic-core", "gallery", "highway-game", "asphalt-game", "roboti-game", "forest-game"].includes(screen) && <footer><span>ENGINEERED WITH LOVE BY DAD. ❤️</span><small>BEST RUN: {progress.bestShards}/10</small></footer>}
+    {screen === "playing" && ready && <TouchControls onHold={hold} />}
+    {screen === "playing" && <FirstTimeGameTutorial gameId="super-dodo-bros" title="سُوبَر دُودُو بْروز" instructions="اسحب أدهم يمينًا أو يسارًا للدوران، واضغط عليه لتنفيذ الشقلبة الخلفية والعودة لوضع الثبات." ready={ready} />}
+    {screen === "highway-game" && <LazyFeature><TurboHighwayMiniGame initialTheme={highwayTheme} onBack={handleAppBack} /></LazyFeature>}
+    {screen === "asphalt-game" && <LazyFeature><TurboHighwayMiniGame initialTheme="highway" onBack={handleAppBack} /></LazyFeature>}
+    {screen === "roboti-game" && <LazyFeature><RobotiBoardGame onBack={handleAppBack} /></LazyFeature>}
+    {screen === "forest-game" && <LazyFeature><EnchantedForestBoardGame onBack={handleAppBack} /></LazyFeature>}
+    {! ["intro", "portals", "playground", "space-game", "burrow-game", "maze-game", "icy-tower-game", "garage", "studio", "birthday", "visual-vault", "logic-core", "gallery", "highway-game", "asphalt-game", "roboti-game", "forest-game"].includes(screen) && <footer><span>ENGINEERED WITH LOVE BY DAD. ❤️</span><small>BEST RUN: {progress.bestShards}/10</small></footer>}
   </main>;
 }
 

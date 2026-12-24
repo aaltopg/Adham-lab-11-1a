@@ -9,10 +9,11 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  min-height: var(--al11-viewport-height, 100vh);
-  min-height: 100dvh;
+  height: var(--al11-viewport-height, 100vh);
+  height: 100dvh;
+  min-height: 0;
   overflow: hidden;
-  padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  padding: 0;
   color: #f4fbff;
   background: radial-gradient(ellipse at 50% 8%, #16355f 0%, var(--space-navy) 42%, var(--space-night) 82%, #050913 100%);
   box-sizing: border-box;
@@ -24,21 +25,29 @@
 }
 
 .space-shooter__content {
-  display: grid;
-  grid-template-rows: auto auto minmax(230px, 1fr) auto auto;
-  gap: clamp(6px, 1.2vh, 12px);
-  width: min(100%, 640px);
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
   min-height: 0;
   flex: 1;
   margin: 0 auto;
 }
 
 .space-shooter__header {
+  position: absolute;
+  z-index: 6;
+  top: max(8px, env(safe-area-inset-top));
+  left: 50%;
+  width: min(100%, 640px);
+  padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right));
+  transform: translateX(-50%);
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: clamp(6px, 2vw, 14px);
   min-height: 48px;
+  pointer-events: none;
 }
 
 .space-shooter__back,
@@ -55,6 +64,7 @@
   color: #f4fbff;
   font: 800 .86rem/1.2 var(--al11-font-ui, system-ui, sans-serif);
   cursor: pointer;
+  pointer-events: auto;
   touch-action: manipulation;
   box-shadow: inset 0 1px rgb(255 255 255 / 12%), 0 0 14px rgb(97 223 245 / 12%);
 }
@@ -93,6 +103,8 @@
 .space-shooter__counter strong {
   color: var(--space-gold);
   font-size: .92rem;
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
 .space-shooter__hint,
@@ -105,22 +117,24 @@
 
 .space-shooter__playfield {
   position: relative;
-  width: min(100%, 460px);
+  width: 100%;
+  height: 100%;
   min-height: 0;
-  max-height: 68dvh;
   margin: 0 auto;
   overflow: hidden;
-  border: 1px solid rgb(97 223 245 / 70%);
-  border-radius: clamp(16px, 4vw, 26px);
   background: #071326;
-  box-shadow: 0 16px 44px rgb(0 0 0 / 42%), 0 0 24px rgb(97 223 245 / 14%), inset 0 0 28px rgb(97 223 245 / 8%);
 }
 
-.space-shooter__canvas,
-.space-shooter__canvas canvas {
+.space-shooter__canvas {
   display: block;
   width: 100%;
   height: 100%;
+  direction: ltr;
+  touch-action: none;
+}
+
+.space-shooter__canvas canvas {
+  display: block;
   touch-action: none;
 }
 
@@ -203,85 +217,11 @@
   color: #ffe6a7;
 }
 
-.space-shooter__controls {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1.35fr;
-  gap: 10px;
-  width: min(100%, 460px);
-  margin: 0 auto;
-}
-
-.space-shooter__control {
-  min-height: clamp(64px, 10vh, 76px);
-  border: 1px solid rgb(97 223 245 / 62%);
-  border-radius: 16px;
-  background: linear-gradient(145deg, rgb(20 47 76 / 96%), rgb(8 19 39 / 98%));
-  color: var(--space-glow);
-  font: 900 1.35rem/1 var(--al11-font-ui, system-ui, sans-serif);
-  cursor: pointer;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  box-shadow: inset 0 1px rgb(255 255 255 / 14%), 0 5px 0 rgb(4 9 19 / 80%), 0 0 18px rgb(97 223 245 / 11%);
-}
-
-.space-shooter__control--fire {
-  border-color: rgb(244 201 107 / 78%);
-  color: var(--space-gold);
-  font-size: 1.6rem;
-  box-shadow: inset 0 1px rgb(255 255 255 / 14%), 0 5px 0 rgb(4 9 19 / 80%), 0 0 18px rgb(244 201 107 / 12%);
-}
-
-.space-shooter__control.is-pressed,
-.space-shooter__control:active {
-  transform: translateY(3px);
-  filter: brightness(1.22);
-  box-shadow: inset 0 1px rgb(255 255 255 / 12%), 0 2px 0 rgb(4 9 19 / 80%);
-}
-
-.space-shooter__control:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 3px;
-}
-
-@media (max-height: 680px) and (orientation: portrait) {
-  .space-shooter__content { grid-template-rows: auto auto minmax(190px, 1fr) auto auto; }
-  .space-shooter__playfield { max-height: 56dvh; }
-  .space-shooter__instructions { font-size: .68rem; }
-}
-
-@media (orientation: landscape) and (max-height: 560px) {
-  .space-shooter { padding-block: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-bottom)); }
-  .space-shooter__content {
-    width: min(100%, 1100px);
-    grid-template-columns: minmax(0, 1fr) minmax(250px, 300px);
-    grid-template-rows: auto auto minmax(0, 1fr) auto;
-    gap: 6px 14px;
-  }
-  .space-shooter__header,
-  .space-shooter__hint { grid-column: 1 / -1; }
-  .space-shooter__header { min-height: 40px; }
-  .space-shooter__back { min-height: 36px; padding-block: 5px; }
+@media (orientation: landscape) {
   .space-shooter__playfield {
-    grid-column: 1;
-    grid-row: 3 / 5;
-    width: 100%;
-    max-width: none;
-    max-height: 70dvh;
-    align-self: center;
+    width: min(100%, calc(100dvh * 9 / 19.5));
   }
-  .space-shooter__controls {
-    grid-column: 2;
-    grid-row: 3;
-    grid-template-columns: 1fr 1fr;
-    align-self: end;
-    width: 100%;
-  }
-  .space-shooter__control { min-height: clamp(60px, 16vh, 76px); }
-  .space-shooter__control--fire { grid-column: 1 / -1; }
-  .space-shooter__instructions { grid-column: 2; grid-row: 4; align-self: start; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .space-shooter__control { transition: none; }
 }

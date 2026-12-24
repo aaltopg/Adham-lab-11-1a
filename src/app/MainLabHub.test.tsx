@@ -31,7 +31,7 @@ describe("MainLabHub welcome flow", () => {
     expect(markup).toContain("welcome-birthday__card");
     expect(markup).toContain("حبيناك من غير أسباب و بنحبك بدون شروط ، و هنحبك في كل الظروف");
     expect(visibleText).toContain("كل ١١ سنة و إنتا طيب و من ربك قريب يا ' دو دو '");
-    expect((markup.match(/<p>/g) ?? [])).toHaveLength(2);
+    expect((markup.match(/<p(?:\s|>)/g) ?? [])).toHaveLength(2);
   });
 
   it("shows the four destinations in the approved vertical-menu order", () => {

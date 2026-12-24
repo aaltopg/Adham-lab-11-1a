@@ -1,4 +1,5 @@
 import "./main-lab-hub.css";
+import BirthdayFireworks from "./BirthdayFireworks";
 
 export type WelcomeStage = "start" | "birthday" | "menu";
 
@@ -38,8 +39,9 @@ export default function MainLabHub({ stage, onStart, onLibrary, onPlayground, on
   if (stage === "birthday") {
     return (
       <section className="welcome-screen welcome-birthday" aria-label="رسالة عيد الميلاد" aria-live="polite">
+        <BirthdayFireworks />
         <div className="welcome-birthday__card" dir="rtl">
-          {birthdayLines.map((line) => <p key={line}>{line}</p>)}
+          {birthdayLines.map((line, index) => <p key={line} style={{ animationDelay: `${0.45 + index * 1.5}s` }}>{line}</p>)}
         </div>
       </section>
     );
